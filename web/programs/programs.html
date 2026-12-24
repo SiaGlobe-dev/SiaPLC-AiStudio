@@ -1,0 +1,38 @@
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Программы · SiaPLC-AiStudio</title>
+<link rel="stylesheet" href="programs.css">
+</head>
+<body>
+<header class="top">
+  <div class="title-wrap">
+    <h1 id="pageTitle">Программы</h1>
+    <p class="subtitle" id="pageSubtitle">загрузка…</p>
+  </div>
+  <div class="status-pill" id="statusPill"></div>
+</header>
+
+<nav class="toolbar">
+  <div class="tabs" role="tablist">
+    <button class="tab" data-tab="templates" role="tab">Демонстрация примеров</button>
+    <button class="tab" data-tab="working" role="tab">Рабочие программы</button>
+  </div>
+  <div class="tools">
+    <span class="source" id="sourceLine"></span>
+    <button id="reloadBtn" class="ghost" title="Перечитать JSON">Обновить</button>
+  </div>
+</nav>
+
+<div class="banner" id="banner" hidden></div>
+<main id="content"></main>
+<footer class="foot">
+  SiaPLC-AiStudio · SiaGlobe © 2026 · Данные — JSON: шаблоны <code>Standards/Templates/*.json</code>, выбор — <code>Projects/&lt;id&gt;/programs.json</code> · <a href="https://siaplc.ru" target="_blank" rel="noopener">siaplc.ru</a> · Лицензия MIT
+</footer>
+<script src="programs.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_switch",
+  "version": "1.0.0",
+  "name": "Веб-переключатель",
+  "human": {
+    "icon": "🎚",
+    "problem": "Нужен переключатель из веб-панели.",
+    "how": "Состояние WebControl с NVS.",
+    "tip": "Действие websw_toggle."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "value",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "key": {
+      "type": "string",
+      "default": "web_switch"
+    }
+  },
+  "codegenKey": "hmi-web_switch",
+  "codegen": {
+    "class": "WebControl",
+    "snippet": "blocks/web_control.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "libraries": [],
+    "outputs": {
+      "value": {
+        "type": "bool",
+        "method": "value"
+      }
+    },
+    "state": {
+      "value": "bool"
+    },
+    "commands": {
+      "toggle": "action",
+      "set": "bool"
+    }
+  }
+}

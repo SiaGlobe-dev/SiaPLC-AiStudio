@@ -1,0 +1,810 @@
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Автоклав · демо программ</title>
+<style>
+  :root{
+    --bg:#0b1120; --panel:#111a2e; --panel2:#0e1626; --line:#233046;
+    --text:#e6eefc; --muted:#93a4bf; --accent:#38bdf8; --accent2:#22d3ee;
+    --ok:#34d399; --warn:#fbbf24; --danger:#fb7185;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif}
+  .tabs{display:flex;gap:6px;padding:12px 16px 0;background:var(--panel2);border-bottom:1px solid var(--line);
+        position:sticky;top:0;z-index:5;overflow-x:auto}
+  .tabs button{background:transparent;color:var(--muted);border:1px solid transparent;border-bottom:none;
+    padding:10px 18px;border-radius:10px 10px 0 0;font-size:14px;cursor:pointer;white-space:nowrap}
+  .tabs button.active{background:var(--bg);color:var(--text);border-color:var(--line)}
+  .tabs button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:8px}
+  main{max-width:1300px;margin:0 auto;padding:18px 16px 60px}
+  h1,h2,h3{margin:0 0 8px}
+  h2{font-size:20px}
+  h3{font-size:15.5px}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  .lead{color:var(--muted);margin:0 0 14px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .card.approved{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+  .card.empty{border-style:dashed;opacity:.55;justify-content:center;align-items:center;text-align:center;min-height:180px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);color:var(--muted)}
+  .badge.lvl{color:#0b1120;background:var(--accent2);border-color:transparent;font-weight:600}
+  .badge.ok{color:#052e2b;background:var(--ok);border-color:transparent;font-weight:600}
+  ul.bullets{margin:4px 0 0 18px;padding:0;color:var(--muted);font-size:13px}
+  ul.bullets li{margin:3px 0}
+  .preview{background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:12.5px;color:var(--muted);overflow:auto}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{background:var(--panel2);color:var(--muted);font-weight:600;font-size:12.5px}
+  tr:last-child td{border-bottom:none}
+  input[type=number],select{background:#0b1424;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:96px}
+  select{width:auto;max-width:240px}
+  input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
+  button.act{background:var(--accent);color:#06121f;border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer}
+  button.act.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button.act.ok{background:var(--ok);color:#052e2b}
+  button.act[disabled]{opacity:.45;cursor:not-allowed}
+  button.icon{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:3px 8px;cursor:pointer}
+  button.icon:hover{color:var(--text)}
+  .row-actions{display:flex;gap:6px;justify-content:flex-end}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .cols{display:grid;grid-template-columns:1.05fr 1.5fr 1.15fr;gap:14px;align-items:start;margin-top:14px}
+  @media (max-width:1100px){.cols{grid-template-columns:1fr}}
+  .split{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start}
+  @media (max-width:1000px){.split{grid-template-columns:1fr}}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px;color:var(--muted)}
+  .chip b{color:var(--text)}
+  .lst{list-style:none;margin:0;padding:0}
+  .lst li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--panel2)}
+  .lst .grow{flex:1;min-width:0}
+  .lst .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toast{position:fixed;right:18px;bottom:18px;background:#052e2b;color:#a7f3d0;border:1px solid #0f766e;
+    padding:10px 14px;border-radius:10px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}
+  .toast.show{opacity:1;transform:none}
+  .runbar{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:#0c2436;border:1px solid #155e75;color:#a5f3fc}
+  .runbar.on{display:block}
+  .levelHead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .hintbar{margin-top:14px;color:var(--muted);font-size:12.5px}
+  .approve{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);cursor:pointer}
+  .approve span{font-weight:600}
+  .gate{max-width:560px;margin:40px auto;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .gate .big{font-size:34px;margin-bottom:10px}
+  .secnote{margin-top:10px;color:var(--muted);font-size:12.5px;border-left:3px solid var(--line);padding-left:10px}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:12.5px}
+  .runtime{margin-top:14px}
+  .rtHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .rtTitle{font-size:12.5px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .runtime table{font-size:13px}
+  .runtime tbody tr{cursor:pointer}
+  .runtime tbody tr:hover td{background:#0c1a2e}
+  .runtime tr.sel td{background:#0c2436}
+  .st-ok{color:var(--ok);font-weight:700}
+  .rtFoot{margin-top:8px;color:var(--muted);font-size:12.5px}
+  .runtime .act{margin-top:10px}
+  .runtime .indent{padding-left:28px;color:#c7d5ea}
+  .runtime tr.grp td{background:#0f2136}
+  .runtime tr.grp td:first-child{font-weight:700}
+</style>
+</head>
+<body>
+
+<nav class="tabs">
+  <button data-tab="examples" class="active">Демонстрация примеров</button>
+  <button data-tab="B">Пресеты и настройки</button>
+  <button data-tab="C">Группы и очередь</button>
+  <button data-tab="work">Рабочая</button>
+</nav>
+
+<main>
+  <!-- ================== Примеры ================== -->
+  <section id="view-examples">
+    <h2>Примеры создания программ</h2>
+    <p class="lead">ИИ предложил шаблоны конфигурации. Откройте пример целиком — так колхозник видит, какие будут программы, форма и список. Если подходит — поставьте галочку <b>«Хочу такой»</b>: выбор зафиксируется в проекте, и ИИ будет строить логику и интерфейс уже по этому образцу. После выбора открывается «Рабочая», где обсуждаем поведение.</p>
+    <div class="cards" id="cards"></div>
+    <div class="secnote">Сейчас два способа организации программ. В будущем карточек станет больше —
+      место под них показано пунктиром.</div>
+  </section>
+
+  <!-- ================== Пример B ================== -->
+  <section id="view-B" hidden>
+    <div class="levelHead">
+      <h2>Пресеты и настройки</h2>
+      <span class="badge lvl">B · Пресеты</span>
+      <span class="badge ok" id="B-approved" hidden>утверждён</span>
+    </div>
+    <p class="lead">Тот же список плюс панель настроек: продувка, фильтр, калибровка, импульсный режим.
+      Уже можно подогнать под себя.</p>
+    <div id="B-body"></div>
+    <div class="toolbar">
+      <button class="act ok" id="B-approve">Утвердить этот вариант</button>
+      <button class="act ghost" data-goto="examples">← К примерам</button>
+    </div>
+    <div class="hintbar">Это пример целиком: список программ, редактирование чисел, общие настройки и этапы цикла.</div>
+  </section>
+
+  <!-- ================== Пример C ================== -->
+  <section id="view-C" hidden>
+    <div class="levelHead">
+      <h2>Группы и очередь</h2>
+      <span class="badge lvl">C · Групповой</span>
+      <span class="badge ok" id="C-approved" hidden>утверждён</span>
+    </div>
+    <p class="lead">Самый гибкий вариант: программы объединяются в группы, а группы и отдельные программы
+      ставятся в очередь на запуск подряд. Пресеты при этом тоже редактируются — как в варианте B.</p>
+    <div id="C-body"></div>
+    <div class="toolbar">
+      <button class="act ok" id="C-approve">Утвердить этот вариант</button>
+      <button class="act ghost" data-goto="examples">← К примерам</button>
+    </div>
+    <div class="hintbar">Это пример целиком: редактирование пресетов, настройки, группы и очередь запуска.</div>
+  </section>
+
+  <!-- ================== Рабочая ================== -->
+  <section id="view-work" hidden>
+    <div class="levelHead">
+      <h2 id="work-title">Рабочая</h2>
+      <span class="badge" id="work-badge"></span>
+    </div>
+    <div id="work-body"></div>
+    <div class="hintbar">«Рабочая» открывается после утверждения варианта и показывает его так, как этим будет
+      пользоваться колхозник. Данные — из <code>autoclave (1).json</code>; сохранение демонстрационное.</div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- данные из autoclave (1).json ---------- */
+const DATA = {
+  project: "Автоклав",
+  programs: [
+    { name: "1 · Инструменты 121°C / 20",          temp: 121, hold_min: 20, load: "инструменты" },
+    { name: "2 · Инструменты 134°C / 10",          temp: 134, hold_min: 10, load: "инструменты" },
+    { name: "3 · Хирург. комплект 134°C / 18",     temp: 134, hold_min: 18, load: "хирургический комплект" },
+    { name: "4 · Мягкие материалы 121°C / 30",     temp: 121, hold_min: 30, load: "мягкие материалы" },
+    { name: "5 · Стекло · лаборатория 121°C / 15", temp: 121, hold_min: 15, load: "стекло" },
+    { name: "6 · Медицинские отходы 121°C / 60",   temp: 121, hold_min: 60, load: "медицинские отходы" },
+    { name: "7 · Жидкости (молоко) 110°C / 20",    temp: 110, hold_min: 20, load: "жидкости в закрытой таре" },
+    { name: "8 · Резина · силикон 121°C / 20",     temp: 121, hold_min: 20, load: "резину и силикон" },
+    { name: "9 · Быстрая 125°C / 8",               temp: 125, hold_min: 8,  load: "инструменты" },
+    { name: "10 · Сухой жар 135°C / 25",           temp: 135, hold_min: 25, load: "сухие изделия" }
+  ],
+  settings: [
+    { tag: "purge",  label: "Температура продувки", unit: "°C", value: 115,        options: [100,105,110,115,120,125] },
+    { tag: "filter", label: "Фильтр α",             unit: "",   value: 0.25,       options: [0.01,0.05,0.1,0.25,0.5,1] },
+    { tag: "calib",  label: "Калибровка",           unit: "°C", value: 0,          options: [-10,-5,0,5,10] },
+    { tag: "pulse",  label: "Импульс / пауза",      unit: "мс", value: "800 / 400", options: ["500 / 400","800 / 400","1000 / 500","1500 / 500","3000 / 1000"] }
+  ],
+  steps: [
+    { name: "Ожидание",     desc: "нажмите «ПУСК»" },
+    { name: "Нагрев",       desc: "до температуры продувки" },
+    { name: "Продувка",     desc: "выпуск пара" },
+    { name: "Стерилизация", desc: "выход на рабочую температуру" },
+    { name: "Выдержка",     desc: "держим температуру" },
+    { name: "Завершение",   desc: "остывание до 60 °C" }
+  ]
+};
+
+/* ---------- пресеты продувки: данные, а не код ---------- */
+const PURGE_PROFILES = [
+  { id:"meat",  name:"Пар: мясо / рыба",          cutoff:99, hold_min:5, valve:true },
+  { id:"milk",  name:"Пар: молоко / деликатная",  cutoff:97, hold_min:2, valve:true },
+  { id:"veg",   name:"Пар: овощи / пастеризация", cutoff:93, hold_min:1, valve:true },
+  { id:"water", name:"Вода / без продувки",       cutoff:0,  hold_min:0, valve:false }
+];
+const DEFAULT_PURGE = ["","","","milk","veg","","milk","milk","","water"];
+DATA.programs.forEach((p,i) => { p.purgeId = DEFAULT_PURGE[i] || "meat"; });
+function purgeName(id){ const p = PURGE_PROFILES.find(x => x.id === id); return p ? p.name : "—"; }
+function effPurge(program){ return program.purgeId ? program.purgeId : state.purgeDefault; }
+const GROUPS = [
+  { id: "g1", name: "Хирургия",           presets: [2, 1] },
+  { id: "g2", name: "Мягкие материалы",   presets: [3, 4] },
+  { id: "g3", name: "Медицинские отходы", presets: [5] },
+  { id: "g4", name: "Жидкости",           presets: [6] }
+];
+
+const LEVELS = {
+  B: { badge: "B · Пресеты", name: "Пресеты и настройки",
+       desc: "Тот же список плюс панель настроек: продувка, фильтр, калибровка, импульсный режим. Уже можно подогнать под себя.",
+       bullets: ["Список программ с редактированием температуры и времени",
+                 "Панель общих настроек устройства",
+                 "Видимые этапы цикла"] },
+  C: { badge: "C · Групповой", name: "Группы и очередь",
+       desc: "Самый гибкий вариант: программы объединяются в группы, а группы и отдельные программы ставятся в очередь на запуск подряд.",
+       bullets: ["Пресеты редактируются так же, как в варианте B",
+                 "Группа = несколько пресетов подряд",
+                 "Очередь: порядок задаёт пользователь"] }
+};
+
+/* ---------- состояние ---------- */
+const state = {
+  tab: "examples",
+  approved: null,            // 'B' | 'C' | null
+  selectedProgram: 0,
+  programs: DATA.programs.map(p => ({ ...p })),
+  settings: Object.fromEntries(DATA.settings.map(s => [s.tag, s.value])),
+  purgeDefault: "meat",
+  runningPurge: null,
+  cycleState: "idle",
+  queue: [{ kind: "purge", id: "meat" }, { kind: "program", id: 2 }, { kind: "purge", id: "veg" }],
+  running: false
+};
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 1700);
+}
+
+/* ---------- вкладки ---------- */
+function switchTab(tab){
+  state.tab = tab;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  ["examples","B","C","work"].forEach(t => {
+    const sec = $("#view-" + t);
+    if (!sec) return;
+    sec.hidden = t !== tab;
+  });
+  if (tab === "examples") renderExamples();
+  if (tab === "B"){ renderProgramsPanel($("#B-body")); updateApprovedBadges(); }
+  if (tab === "C"){ renderCPanel($("#C-body")); updateApprovedBadges(); }
+  if (tab === "work") renderWork();
+}
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-goto]");
+  if (btn) switchTab(btn.dataset.goto);
+});
+
+/* ---------- карточки примеров ---------- */
+function previewB(){
+  return DATA.programs.slice(0,2).map((p,i) =>
+    `<div>${i+1}. ${esc(p.name)} — <b>${p.temp}°C</b> · ${p.hold_min} мин</div>`).join("") +
+    `<div class="muted">+ настройки: продувка ${DATA.settings[0].value}°C · α ${DATA.settings[1].value} · калибровка ${DATA.settings[2].value}°C</div>` +
+    `<div class="muted">+ этапы: ${DATA.steps.map(s=>s.name).join(" → ")}</div>`;
+}
+function previewC(){
+  return GROUPS.map(g => `<div><b>${esc(g.name)}</b> — ${g.presets.map(i => esc(DATA.programs[i].name.split("·")[0].trim())).join(", ")}</div>`).join("") +
+    `<div class="muted">Очередь: группа «Хирургия» → пресет «Отходы» → …</div>`;
+}
+
+function cardHtml(level){
+  const L = LEVELS[level];
+  const on = state.approved === level;
+  return `<article class="card ${on?"approved":""}">
+    <div><span class="badge lvl">${L.badge}</span> ${on?'<span class="badge ok">утверждён</span>':""}</div>
+    <h3>${esc(L.name)}</h3>
+    <div class="muted small">${esc(L.desc)}</div>
+    <ul class="bullets">${L.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>
+    <div class="preview">${level==="B"?previewB():previewC()}</div>
+    <div class="muted small">шаблон: <code>${level==="B"?"presets-basic-v1":"groups-queue-v1"}</code></div>
+    <div class="toolbar" style="margin:0">
+      <button class="act ghost" data-open="${level}">Смотреть пример целиком</button>
+    </div>
+    <label class="approve"><input type="checkbox" data-approve="${level}" ${on?"checked":""}> <span>Хочу такой <span class="muted small">(форма и список)</span></span></label>
+  </article>`;
+}
+
+function emptyCard(){
+  return `<article class="card empty">
+    <div class="badge">скоро</div>
+    <h3 style="margin-top:8px">Пустая карточка</h3>
+    <div class="muted small">Здесь появится ещё один способ организации программ.<br>Место зарезервировано под будущие варианты.</div>
+  </article>`;
+}
+
+function renderExamples(){
+  $("#cards").innerHTML = cardHtml("B") + cardHtml("C") + emptyCard() + emptyCard() + emptyCard() + emptyCard();
+  document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.open)));
+  document.querySelectorAll("[data-approve]").forEach(cb => cb.addEventListener("change", () => {
+    approve(cb.dataset.approve, cb.checked);
+  }));
+}
+
+function approve(level, on){
+  if (on){
+    state.approved = level;
+    toast("Выбран шаблон «" + LEVELS[level].name + "» — ИИ берёт его за основу.");
+  } else if (state.approved === level){
+    state.approved = null;
+    toast("Выбор шаблона снят.");
+  }
+  renderExamples();
+  updateApprovedBadges();
+  if (state.tab === "work") renderWork();
+}
+
+function updateApprovedBadges(){
+  ["B","C"].forEach(l => {
+    const el = $("#" + l + "-approved");
+    if (el) el.hidden = state.approved !== l;
+  });
+}
+
+/* ---------- общие блоки ---------- */
+function programsTable(editable, withSelect){
+  return `<div class="panel">
+    <h3>Пресеты программ</h3>
+    <div class="muted small" style="margin-bottom:10px">${editable
+      ? "Числа и профиль продувки можно менять: колхозник решает сам."
+      : "Список программ."}</div>
+    <table>
+      <thead><tr>
+        ${withSelect?'<th style="width:34px"></th>':""}
+        <th>Название</th><th>Загрузка</th>
+        <th style="width:110px">Темп., °C</th>
+        <th style="width:110px">Выдержка, мин</th>
+        <th style="width:240px">Продувка</th>
+      </tr></thead>
+      <tbody>${state.programs.map((p,i) => `
+        <tr>
+          ${withSelect?`<td><input type="radio" name="sel" ${state.selectedProgram===i?"checked":""} data-sel="${i}"></td>`:""}
+          <td>${esc(p.name)}</td>
+          <td class="muted small">${esc(p.load||"")}</td>
+          <td>${editable?`<input type="number" min="0" step="0.5" value="${p.temp}" data-edit="temp" data-i="${i}">`:`<b>${p.temp}</b>`}</td>
+          <td>${editable?`<input type="number" min="0" step="1" value="${p.hold_min}" data-edit="hold_min" data-i="${i}">`:`<b>${p.hold_min}</b>`}</td>
+          <td>${editable
+            ? `<select data-edit="purgeId" data-i="${i}">
+                 <option value="" ${p.purgeId?"":"selected"}>— как по умолчанию (${esc(purgeName(state.purgeDefault))})</option>
+                 ${PURGE_PROFILES.map(pp =>
+                   `<option value="${pp.id}" ${p.purgeId===pp.id?"selected":""}>${esc(pp.name)}</option>`).join("")}
+               </select>`
+            : `<span class="muted small">${esc(purgeName(effPurge(p)))}</span>`}</td>
+        </tr>`).join("")}
+      </tbody></table>
+  </div>`;
+}
+function settingsPanel(){
+  return `<div class="panel">
+    <h3>Настройки устройства</h3>
+    <div class="muted small" style="margin-bottom:10px">Общие настройки. Всё, что можно, — тоже пресеты.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)">
+      <span>Продувка по умолчанию</span>
+      <select data-setpurge="1">
+        ${PURGE_PROFILES.map(pp =>
+          `<option value="${pp.id}" ${state.purgeDefault===pp.id?"selected":""}>${esc(pp.name)}</option>`).join("")}
+      </select>
+    </div>
+    ${DATA.settings.filter(s => s.tag !== "purge").map(s => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)">
+        <span>${esc(s.label)}${s.unit?` <span class="muted small">(${esc(s.unit)})</span>`:""}</span>
+        <select data-set="${s.tag}">
+          ${s.options.map(o => `<option value="${esc(o)}" ${String(state.settings[s.tag])===String(o)?"selected":""}>${esc(o)}</option>`).join("")}
+        </select>
+      </div>`).join("")}
+  </div>`;
+}
+function stepsPanel(){
+  return `<div class="panel">
+    <h3>Этапы цикла</h3>
+    <div class="muted small" style="margin-bottom:10px">Порядок один для всех программ; отличаются температура и время.</div>
+    <div class="chips">${DATA.steps.map((s,i) => `<span class="chip"><b>${i+1}. ${esc(s.name)}</b> · ${esc(s.desc)}</span>`).join("")}</div>
+  </div>`;
+}
+
+function bindCommon(root){
+  root.querySelectorAll("[data-sel]").forEach(el => el.addEventListener("change", () => {
+    state.selectedProgram = Number(el.dataset.sel);
+    toast("Выбрана: " + state.programs[state.selectedProgram].name);
+  }));
+  root.querySelectorAll("[data-edit]").forEach(el => el.addEventListener("change", () => {
+    const i = Number(el.dataset.i), key = el.dataset.edit;
+    if (key === "purgeId"){
+      state.programs[i].purgeId = el.value;
+      switchTab(state.tab);
+      toast(el.value ? ("Продувка программы: " + purgeName(el.value))
+                     : ("Продувка: как по умолчанию (" + purgeName(state.purgeDefault) + ")"));
+      return;
+    }
+    let v = Number(el.value);
+    if (!isFinite(v) || v < 0){ v = 0; el.value = 0; }
+    state.programs[i][key] = key === "hold_min" ? Math.round(v) : v;
+    toast("Изменено (демо)");
+  }));
+  root.querySelectorAll("[data-set]").forEach(sel => sel.addEventListener("change", () => {
+    state.settings[sel.dataset.set] = sel.value;
+    toast("Настройка изменена (демо)");
+  }));
+  root.querySelectorAll("[data-setpurge]").forEach(sel => sel.addEventListener("change", () => {
+    state.purgeDefault = sel.value;
+    switchTab(state.tab);
+    toast("Продувка по умолчанию: " + purgeName(sel.value));
+  }));
+  root.querySelectorAll("[data-rsel]").forEach(tr => tr.addEventListener("click", () => {
+    state.selectedProgram = Number(tr.dataset.rsel);
+    switchTab(state.tab);
+  }));
+  root.querySelectorAll("[data-purge-edit]").forEach(el => el.addEventListener("change", () => {
+    const i = Number(el.dataset.i), key = el.dataset.key;
+    let v = Number(el.value);
+    if (!isFinite(v) || v < 0){ v = 0; el.value = 0; }
+    PURGE_PROFILES[i][key] = key === "hold_min" ? Math.round(v) : v;
+    switchTab(state.tab);
+    toast("Профиль продувки изменён (демо)");
+  }));
+  root.querySelectorAll("[data-purge-add]").forEach(b => b.addEventListener("click", () => {
+    PURGE_PROFILES.push({
+      id: "custom-" + (PURGE_PROFILES.length + 1),
+      name: "Свой профиль " + (PURGE_PROFILES.length - 3),
+      cutoff: 95, hold_min: 3, valve: true
+    });
+    switchTab(state.tab);
+    toast("Добавлен свой профиль продувки (демо)");
+  }));
+  root.querySelectorAll("[data-purge-run]").forEach(b => b.addEventListener("click", () => {
+    if (state.cycleState !== "idle" || state.runningPurge) return;
+    state.runningPurge = b.dataset.purgeRun;
+    switchTab(state.tab);
+    toast("Ручная продувка запущена: " + purgeName(state.runningPurge) + " (демо)");
+  }));
+  root.querySelectorAll("[data-purge-stop]").forEach(b => b.addEventListener("click", () => {
+    state.runningPurge = null;
+    switchTab(state.tab);
+    toast("Продувка остановлена — устройство в простое (демо)");
+  }));
+  root.querySelectorAll("#cycleStart").forEach(b => b.addEventListener("click", () => {
+    if (state.cycleState !== "idle" || state.runningPurge) return;
+    state.cycleState = "running";
+    switchTab(state.tab);
+    toast("Цикл запущен: во время цикла продувки недоступны (демо)");
+  }));
+  root.querySelectorAll("#cycleStop").forEach(b => b.addEventListener("click", () => {
+    state.cycleState = "idle";
+    switchTab(state.tab);
+    toast("Стоп/Сброс цикла — устройство в простое, продувки доступны (демо)");
+  }));
+}
+/* ---------- экран выбора программы (как на устройстве) ---------- */
+function purgeStatusCell(pp){
+  if (state.runningPurge === pp.id) return '<span style="color:var(--warn);font-weight:700">выполняется</span>';
+  if (state.cycleState === "running") return '<span class="muted">недоступно во время цикла</span>';
+  if (state.runningPurge) return '<span class="muted">занято другой продувкой</span>';
+  return '<span class="st-ok">готова</span>';
+}
+
+function purgeActionCell(pp){
+  if (!pp.valve) return '<td><span class="muted small">—</span></td>';
+  if (state.runningPurge === pp.id){
+    return `<td><button class="act danger" style="padding:6px 12px" data-purge-stop="1">Стоп</button></td>`;
+  }
+  if (state.cycleState === "running"){
+    return `<td><button class="act" style="padding:6px 12px" disabled title="Недоступно во время цикла">Продуть</button></td>`;
+  }
+  const disabled = state.runningPurge ? "disabled" : "";
+  return `<td><button class="act" style="padding:6px 12px" ${disabled} data-purge-run="${pp.id}">Продуть</button></td>`;
+}
+
+function purgeProfilesPanel(){
+  return `<div class="panel">
+    <h3>Пресеты продувки</h3>
+    <div class="muted small" style="margin-bottom:10px">Продувка зависит от продукта: пар/мясо — интенсивная, молоко — мягкая, вода — без продувки. Набор редактируется, прошивку менять не нужно.</div>
+    <table>
+      <thead><tr><th>Профиль</th><th style="width:110px">Отсечка, °C</th><th style="width:100px">Пар, мин</th></tr></thead>
+      <tbody>${PURGE_PROFILES.map((pp,i)=>`<tr>
+        <td>${esc(pp.name)}${pp.valve?"":" <span class='muted small'>· клапан закрыт</span>"}</td>
+        <td>${pp.valve?`<input type="number" min="0" step="1" value="${pp.cutoff}" data-purge-edit="1" data-i="${i}" data-key="cutoff">`:`<span class="muted">—</span>`}</td>
+        <td>${pp.valve?`<input type="number" min="0" step="0.5" value="${pp.hold_min}" data-purge-edit="1" data-i="${i}" data-key="hold_min">`:`<span class="muted">—</span>`}</td>
+      </tr>`).join("")}</tbody>
+    </table>
+    <div class="toolbar" style="margin-bottom:0">
+      <button class="act ghost" data-purge-add="1">Добавить свой профиль</button>
+      <span class="muted small">Колхозник расширяет набор сам.</span>
+    </div>
+
+    <div class="runtime" style="margin-top:16px">
+      <div class="rtHead">
+        <span class="rtTitle">ЭКРАН УСТРОЙСТВА · ПРОДУВКА</span>
+        <span class="badge ${state.cycleState === "running" ? "lvl" : "ok"}">${state.cycleState === "running" ? "цикл идёт" : "простой"}</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Профиль</th><th style="width:120px">Отсечка</th><th style="width:120px">Пар</th>
+          <th style="width:190px">Статус</th><th style="width:150px"></th>
+        </tr></thead>
+        <tbody>${PURGE_PROFILES.map(pp=>`<tr>
+          <td>${esc(pp.name)}</td>
+          <td>${pp.valve?pp.cutoff+" °C":"—"}</td>
+          <td>${pp.valve?pp.hold_min+" мин":"клапан закрыт"}</td>
+          <td>${purgeStatusCell(pp)}</td>
+          ${purgeActionCell(pp)}
+        </tr>`).join("")}</tbody>
+      </table>
+      <div class="rtFoot">Рекомендуемая логика кнопок (можно изменить под объект): в простое доступна ручная продувка; во время программы/очереди — недоступна; чтобы продуть посреди очереди: «Стоп / Сброс цикла» → дождаться безопасного давления/температуры → «Продуть».</div>
+    </div>
+  </div>`;
+}
+function runtimePanel(){
+  const selected = state.selectedProgram;
+  const running = state.cycleState === "running";
+  const busy = running || !!state.runningPurge;
+  const stateText = running ? "цикл идёт" : (state.runningPurge ? "продувка" : "простой");
+  return `<div class="panel runtime">
+    <div class="rtHead">
+      <span class="rtTitle">СОСТОЯНИЕ · ВЫБОР ПРОГРАММЫ</span>
+      <span class="badge ${busy ? "lvl" : "ok"}">${stateText}</span>
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:44px">№</th><th>Программа</th>
+        <th style="width:120px">Температура</th><th style="width:110px">Выдержка</th>
+        <th style="width:210px">Продувка</th><th style="width:120px">Статус</th>
+      </tr></thead>
+      <tbody>${state.programs.map((p,i)=>`<tr class="${i===selected?"sel":""}" data-rsel="${i}">
+        <td>${i+1}</td>
+        <td>${esc(p.name.replace(/^\d+\s*·\s*/,""))}</td>
+        <td>${p.temp} °C</td>
+        <td>${p.hold_min} мин</td>
+        <td class="muted small">${esc(purgeName(effPurge(p)))}</td>
+        <td><span class="st-ok">${i===selected?"выбрана":"готова"}</span></td>
+      </tr>`).join("")}
+      </tbody></table>
+    <div class="rtFoot">Источник данных: демо (без платы) · программ: ${state.programs.length} ·
+      продувка: пресет по умолчанию + переопределение в программе</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="act" id="cycleStart" ${busy ? "disabled" : ""}>ПУСК</button>
+      <span class="muted small">${busy ? "ПУСК недоступен: идёт цикл или ручная продувка" : "Выберите программу и нажмите ПУСК"}</span>
+    </div>
+  </div>`;
+}
+/* ---------- очередь как на устройстве ---------- */
+function queueRuntimeRows(){
+  if (!state.queue.length) return `<tr><td colspan="5" class="muted">Очередь пуста — добавьте программу или продувку.</td></tr>`;
+  return state.queue.map((item, qi) => {
+    const status = qi === 0 ? "следующая" : "ожидает";
+    if (item.kind === "purge"){
+      const pp = PURGE_PROFILES.find(x => x.id === item.id);
+      return `<tr><td>${qi+1}</td>
+        <td><span class="chip" style="padding:1px 7px">продувка</span> ${esc(pp ? pp.name : "—")}</td>
+        <td>${pp && pp.valve ? pp.cutoff + " °C" : "—"}</td>
+        <td>${pp && pp.valve ? pp.hold_min + " мин" : "клапан закрыт"}</td>
+        <td><span class="st-ok">${status}</span></td></tr>`;
+    }
+    const p = state.programs[item.id];
+    return `<tr><td>${qi+1}</td>
+      <td><span class="chip" style="padding:1px 7px">программа</span> ${esc(p ? p.name : "—")}</td>
+      <td>${p ? p.temp + " °C" : "—"}</td>
+      <td>${p ? p.hold_min + " мин" : "—"}</td>
+      <td><span class="st-ok">${status}</span></td></tr>`;
+  }).join("");
+}
+
+function runtimeQueuePanel(){
+  const purges = state.queue.filter(x => x.kind === "purge").length;
+  const programs = state.queue.filter(x => x.kind === "program").length;
+  const running = state.cycleState === "running";
+  return `<div class="panel runtime">
+    <div class="rtHead">
+      <span class="rtTitle">ОЧЕРЕДЬ НА ЗАПУСК · КАК НА УСТРОЙСТВЕ</span>
+      <span class="badge ${running ? "lvl" : "ok"}">${running ? "цикл идёт" : "простой"}</span>
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:44px">№</th><th>Что будет запущено</th>
+        <th style="width:130px">Температура</th><th style="width:130px">Время</th><th style="width:130px">Статус</th>
+      </tr></thead>
+      <tbody>${queueRuntimeRows()}</tbody>
+    </table>
+    <div class="rtFoot">Источник данных: демо (без платы) · шагов: ${state.queue.length} ·
+      программ: ${programs} · продувок: ${purges} · очередь собрана пользователем</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="act danger" id="cycleStop" ${running ? "" : "disabled"}>Стоп / Сброс цикла</button>
+      <span class="muted small">Останавливает цикл. После перехода в простой ручные продувки снова доступны.</span>
+    </div>
+  </div>`;
+}
+/* ---------- B ---------- */
+function renderProgramsPanel(root){
+  root.innerHTML = `<div class="split">
+      <div>${programsTable(true, true)}
+        <div class="toolbar"><button class="act" id="saveB">Сохранить</button>
+        <span class="muted small">Числа меняются в пределах, которые решил сам пользователь.</span></div>
+      </div>
+      <div>${settingsPanel()}${stepsPanel()}</div>
+    </div>
+    ${runtimePanel()}
+    ${purgeProfilesPanel()}`;
+  bindCommon(root);
+  const save = root.querySelector("#saveB");
+  if (save) save.addEventListener("click", () => toast("Сохранено (демо)"));
+}
+
+/* ---------- C ---------- */
+function queueTitle(item){
+  if (item.kind === "purge") return "Продувка: " + purgeName(item.id);
+  const p = state.programs[item.id];
+  return p ? "Программа: " + p.name : "программа";
+}
+
+function queueItemDetails(item){
+  if (item.kind === "purge"){
+    const pp = PURGE_PROFILES.find(x => x.id === item.id);
+    return pp && pp.valve ? `${pp.cutoff} °C · пар ${pp.hold_min} мин` : "клапан закрыт";
+  }
+  const p = state.programs[item.id];
+  return p ? `${p.temp} °C · ${p.hold_min} мин · продувка: ${purgeName(effPurge(p))}` : "";
+}
+
+function queueHtml(){
+  if (!state.queue.length) return `<li><div class="grow muted">Очередь пуста — добавьте программу или продувку.</div></li>`;
+  return state.queue.map((item,i) => {
+    const badge = item.kind === "purge"
+      ? '<span class="chip" style="padding:1px 8px">продувка</span>'
+      : '<span class="chip" style="padding:1px 8px">программа</span>';
+    return `<li>
+      <div class="grow">
+        <div class="name">${i+1}. ${badge} ${esc(queueTitle(item).replace(/^[^:]+:\s*/, ""))}</div>
+        <div class="muted small">${esc(queueItemDetails(item))}</div>
+      </div>
+      <div class="row-actions">
+        <button class="icon" data-qmove="-1" data-i="${i}">↑</button>
+        <button class="icon" data-qmove="1"  data-i="${i}">↓</button>
+        <button class="icon" data-qdel="${i}">✕</button>
+      </div></li>`;
+  }).join("");
+}
+
+function groupPresetsHtml(group){
+  return group.presets.map(pi => {
+    const p = state.programs[pi];
+    return `<li><div class="grow">
+      <div class="name">${esc(p.name)}</div>
+      <div class="muted small">${p.temp}°C · ${p.hold_min} мин · продувка: ${esc(purgeName(effPurge(p)))}</div>
+    </div></li>`;
+  }).join("");
+}
+function renderCPanel(root){
+  root.innerHTML = `
+    <div class="cols">
+      <div class="panel">
+        <h3>Группы программ</h3>
+        <div class="muted small" style="margin-bottom:10px">Группа — просто набор программ по типу продукции. В очередь идут сами программы и продувки.</div>
+        ${GROUPS.map(g => `
+          <div style="margin-bottom:12px">
+            <div class="name"><b>${esc(g.name)}</b> <span class="muted small">· ${g.presets.length} программы</span></div>
+            <ul class="lst" style="margin-top:6px">${groupPresetsHtml(g)}</ul>
+          </div>`).join("")}
+      </div>
+
+      <div class="panel">
+        <h3>Очередь запуска</h3>
+        <div class="muted small" style="margin-bottom:10px">Собирается из шагов. Порядок любой: например продувка → программа → продувка.</div>
+        <div class="muted small" style="margin-bottom:10px;border-left:3px solid var(--line);padding-left:8px">У программы есть своя продувка (профиль продукта) — она выполнится внутри программы. Отдельный шаг «Продувка» — дополнительная, как ручная кнопка «Продуть».</div>
+        <ul class="lst" id="queueList">${queueHtml()}</ul>
+
+        <div class="muted small" style="margin:10px 0 4px">Добавить программу (вид продукции):</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+          <select id="qAddProgram" style="flex:1;min-width:170px">
+            ${state.programs.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("")}
+          </select>
+          <button class="act" id="qAddProgramBtn">+ Программа</button>
+        </div>
+
+        <div class="muted small" style="margin:4px 0">Добавить продувку:</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="qAddPurge" style="flex:1;min-width:170px">
+            ${PURGE_PROFILES.map(pp=>`<option value="${pp.id}">${esc(pp.name)}</option>`).join("")}
+          </select>
+          <button class="act" id="qAddPurgeBtn">+ Продувка</button>
+        </div>
+      </div>
+
+      ${runtimeQueuePanel()}
+    </div>
+
+    <div class="split" style="margin-top:14px">
+      ${runtimePanel()}
+      <div>${settingsPanel()}${stepsPanel()}</div>
+    </div>
+
+    ${purgeProfilesPanel()}
+
+    <div style="margin-top:14px">
+      ${programsTable(true, false)}
+      <div class="toolbar">
+        <button class="act" id="saveC">Сохранить пресеты</button>
+        <span class="muted small">Редактирование пресетов — как в варианте B: числа меняет сам колхозник.</span>
+      </div>
+    </div>`;
+
+  bindCommon(root);
+  const save = root.querySelector("#saveC");
+  if (save) save.addEventListener("click", () => toast("Пресеты сохранены (демо)"));
+
+  const addProgramBtn = root.querySelector("#qAddProgramBtn");
+  if (addProgramBtn) addProgramBtn.addEventListener("click", () => {
+    const idx = Number(root.querySelector("#qAddProgram").value);
+    state.queue.push({ kind: "program", id: idx });
+    renderCPanel(root);
+    toast("Программа добавлена в очередь");
+  });
+  const addPurgeBtn = root.querySelector("#qAddPurgeBtn");
+  if (addPurgeBtn) addPurgeBtn.addEventListener("click", () => {
+    const id = root.querySelector("#qAddPurge").value;
+    state.queue.push({ kind: "purge", id: id });
+    renderCPanel(root);
+    toast("Продувка добавлена в очередь");
+  });
+  root.querySelectorAll("[data-qmove]").forEach(b => b.addEventListener("click", () => {
+    const i = Number(b.dataset.i), j = i + Number(b.dataset.qmove);
+    if (j < 0 || j >= state.queue.length) return;
+    [state.queue[i], state.queue[j]] = [state.queue[j], state.queue[i]];
+    renderCPanel(root);
+  }));
+  root.querySelectorAll("[data-qdel]").forEach(b => b.addEventListener("click", () => {
+    state.queue.splice(Number(b.dataset.qdel), 1);
+    renderCPanel(root);
+  }));
+}
+function runQueue(root){
+  if (state.running) return;
+  if (!state.queue.length){ toast("Сначала добавьте программы в очередь"); return; }
+  const plan = [];
+  for (const item of state.queue){
+    if (item.kind === "group"){
+      const g = GROUPS.find(x => x.id === item.id);
+      g.presets.forEach(pi => plan.push("Группа «" + g.name + "» → " + state.programs[pi].name));
+    } else plan.push(state.programs[item.id].name);
+  }
+  state.running = true;
+  const bar = root.querySelector("#runbar");
+  bar.classList.add("on");
+  let i = 0;
+  const tick = () => {
+    if (i >= plan.length){
+      bar.textContent = "Очередь завершена: " + plan.length + " запусков.";
+      state.running = false;
+      return;
+    }
+    const p = state.programs.find(x => plan[i].includes(x.name)) || {};
+    bar.textContent = `Идёт ${i+1} из ${plan.length}: ${plan[i]}` + (p.temp ? `  (${p.temp}°C · ${p.hold_min} мин)` : "");
+    i++;
+    setTimeout(tick, 1400);
+  };
+  tick();
+}
+
+/* ---------- Рабочая ---------- */
+function renderWork(){
+  const body = $("#work-body");
+  if (!state.approved){
+    body.innerHTML = `<div class="gate">
+      <div class="big">🔒</div>
+      <h3>Сначала утвердите вариант</h3>
+      <p class="muted">Посмотрите примеры целиком, поставьте галочку «Хочу такой» —
+        и здесь появится рабочая версия этого варианта.</p>
+      <button class="act" data-goto="examples">К демонстрации примеров</button>
+    </div>`;
+    document.querySelectorAll("#work-body [data-goto]").forEach(b => b.addEventListener("click", () => switchTab("examples")));
+    $("#work-title").textContent = "Рабочая";
+    $("#work-badge").textContent = "";
+    return;
+  }
+  const lvl = state.approved;
+  $("#work-title").textContent = "Рабочая · " + LEVELS[lvl].name;
+  $("#work-badge").textContent = LEVELS[lvl].badge + " · утверждён";
+  if (lvl === "B") renderProgramsPanel(body);
+  else renderCPanel(body);
+}
+
+/* ---------- старт ---------- */
+const spec = location.search.length > 1 ? location.search.slice(1) : location.hash.replace(/^#/, "");
+const params = new URLSearchParams(spec);
+if (params.get("approved") && LEVELS[params.get("approved")]) state.approved = params.get("approved");
+if (params.get("state") === "running") state.cycleState = "running";
+if (params.get("manual")){ state.runningPurge = params.get("manual"); state.cycleState = "idle"; }
+renderExamples();
+switchTab(params.get("tab") || "examples");
+</script>
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me — https://vk.ru/siaplc · Лицензия: MIT -->
+</body>
+</html>

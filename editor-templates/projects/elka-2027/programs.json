@@ -1,0 +1,166 @@
+{
+  "format": "siaplc/programs/2",
+  "schemaVersion": 2,
+  "id": "elka-2027",
+  "name": "Ёлка-2027",
+  "devices": [
+    "elka-2027"
+  ],
+  "templateId": "scenes-v1",
+  "templateVersion": 1,
+  "description": "Сцены гирлянды: эффект, яркость, скорость, цвет, время работы",
+  "queueEnabled": false,
+  "fields": [
+    {
+      "id": "name",
+      "label": "Название",
+      "type": "string",
+      "unit": "",
+      "hint": "как сцена называется на пульте"
+    },
+    {
+      "id": "effect",
+      "label": "Эффект",
+      "type": "select",
+      "unit": "",
+      "hint": "один из 8 эффектов ТЗ п. 2.1",
+      "options": [
+        "Дыхание",
+        "Бегущая волна",
+        "Радуга",
+        "Звёзды",
+        "Огонь",
+        "Снег",
+        "Стробоскоп",
+        "Сплошной цвет"
+      ]
+    },
+    {
+      "id": "brightness",
+      "label": "Яркость",
+      "type": "number",
+      "unit": "%",
+      "hint": "0–100 %",
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    {
+      "id": "speed",
+      "label": "Скорость",
+      "type": "number",
+      "unit": "",
+      "hint": "1–10",
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    {
+      "id": "color",
+      "label": "Цвет",
+      "type": "color",
+      "unit": "",
+      "hint": "только для «Сплошного цвета»"
+    },
+    {
+      "id": "minutes",
+      "label": "Время, мин",
+      "type": "number",
+      "unit": "мин",
+      "hint": "0 — до выключения",
+      "min": 0,
+      "max": 360,
+      "step": 5
+    }
+  ],
+  "programs": [
+    {
+      "id": "p1",
+      "no": 1,
+      "name": "Тихий вечер",
+      "effect": 0,
+      "brightness": 20,
+      "speed": 2,
+      "color": "",
+      "minutes": 0
+    },
+    {
+      "id": "p2",
+      "no": 2,
+      "name": "Праздник",
+      "effect": 2,
+      "brightness": 90,
+      "speed": 6,
+      "color": "",
+      "minutes": 0
+    },
+    {
+      "id": "p3",
+      "no": 3,
+      "name": "Гирлянда",
+      "effect": 1,
+      "brightness": 80,
+      "speed": 5,
+      "color": "",
+      "minutes": 0
+    },
+    {
+      "id": "p4",
+      "no": 4,
+      "name": "Звёздное небо",
+      "effect": 3,
+      "brightness": 70,
+      "speed": 4,
+      "color": "",
+      "minutes": 0
+    },
+    {
+      "id": "p5",
+      "no": 5,
+      "name": "Камин",
+      "effect": 4,
+      "brightness": 80,
+      "speed": 5,
+      "color": "",
+      "minutes": 0
+    },
+    {
+      "id": "p6",
+      "no": 6,
+      "name": "Снегопад",
+      "effect": 5,
+      "brightness": 75,
+      "speed": 4,
+      "color": "",
+      "minutes": 0
+    },
+    {
+      "id": "p7",
+      "no": 7,
+      "name": "Дискотека",
+      "effect": 6,
+      "brightness": 100,
+      "speed": 9,
+      "color": "",
+      "minutes": 30
+    },
+    {
+      "id": "p8",
+      "no": 8,
+      "name": "Фон",
+      "effect": 7,
+      "brightness": 40,
+      "speed": 1,
+      "color": "#2f6bff",
+      "minutes": 0
+    }
+  ],
+  "purgeProfiles": [],
+  "groups": [],
+  "queue": [
+    {
+      "kind": "program",
+      "programId": "p1"
+    }
+  ]
+}

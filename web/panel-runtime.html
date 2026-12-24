@@ -1,0 +1,77 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SiaPLC-AiStudio · панель</title>
+  <link rel="stylesheet" href="/panel.css">
+  <link rel="stylesheet" href="/hmi/operator.css">
+  <style>
+    html, body { margin: 0; height: 100%; color: #e8f0ff; font-family: "Segoe UI", sans-serif; }
+    #panel-title { padding: 14px 18px 0; font-size: 16px; font-weight: 600; color: #dbe8ff; }
+    #panel-status { padding: 4px 18px 0; font-size: 12px; color: #8fa3c8; }
+    .panel-nav { display: flex; flex-wrap: wrap; gap: 7px; padding: 11px 18px 0; }
+    .panel-nav[hidden] { display: none; }
+    .panel-tab { display: inline-block; padding: 6px 11px; border: 1px solid #22314d; border-radius: 8px; background: #101a2b; color: #b9c8e0; font-size: 12px; cursor: pointer; text-decoration: none; }
+    .panel-tab:hover { border-color: #35527d; color: #e8f0ff; }
+    .panel-tab.active { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+    .panel-old { margin-left: auto; color: #8fa3c8; }
+    #panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; padding: 14px 18px 20px; align-items: start; }
+    #panel.service { display: block; max-width: 900px; }
+    #scene-embed { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg, #070b14); z-index: 20; }
+    #classic-ui .brand { flex-direction: row; padding: 0; border: 0; }
+    #classic-ui .page { animation: none; }
+    #classic-ui .topbar { padding: 16px 18px 10px; }
+    .panel-card { min-width: 0; border: 1px solid #22314d; border-radius: 12px; background: #101a2b; padding: 8px; }
+    .panel-card .w { width: 100%; }
+    .panel-empty { padding: 24px; color: #8fa3c8; }
+    .service-head { padding: 2px 0 12px; }
+    .service-head h2 { margin: 0; font-size: 18px; color: #dbe8ff; }
+    .service-head p { margin: 5px 0 0; font-size: 12px; color: #8fa3c8; line-height: 1.45; }
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+    .preset-card { display: grid; grid-template-columns: 34px 1fr auto; grid-template-rows: auto auto; gap: 4px 10px; align-items: center; border: 1px solid #22314d; border-radius: 11px; background: #101a2b; padding: 10px 11px; }
+    .preset-card.active { border-color: #2f6b4f; background: #0f1f1a; }
+    .preset-no { grid-row: 1 / span 2; font-size: 18px; font-weight: 700; color: #6f8bb5; }
+    .preset-name b { display: block; font-size: 13px; color: #e8f0ff; }
+    .preset-name span { display: block; margin-top: 2px; font-size: 11px; color: #8fa3c8; }
+    .preset-badge { grid-column: 2; font-size: 10px; color: #c9a55a; }
+    .preset-card .svc-btn { grid-row: 1 / span 2; grid-column: 3; }
+    .svc-card { border: 1px solid #22314d; border-radius: 11px; background: #101a2b; padding: 12px 13px; margin-bottom: 10px; }
+    .svc-card h3 { margin: 0 0 9px; font-size: 13px; color: #b9c8e0; font-weight: 600; }
+    .svc-field { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(120px, 150px); gap: 3px 14px; align-items: center; padding: 5px 0; }
+    .svc-label { font-size: 12px; color: #dbe8ff; }
+    .svc-field input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #2a3d5e; border-radius: 7px; background: #0b1220; color: #e8f0ff; font-size: 12px; }
+    .svc-field input:focus { outline: none; border-color: #1d4ed8; }
+    .svc-hint { grid-column: 1 / span 2; font-size: 10.5px; color: #6f86aa; }
+    .svc-actions { display: flex; align-items: center; gap: 12px; padding: 4px 0 12px; }
+    .svc-btn { padding: 7px 12px; border: 1px solid #35527d; border-radius: 8px; background: #17243a; color: #dbe8ff; font-size: 12px; cursor: pointer; }
+    .svc-btn:hover:not(:disabled) { border-color: #1d4ed8; }
+    .svc-btn.primary { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+    .svc-btn:disabled { opacity: .5; cursor: default; }
+    .svc-note { font-size: 11.5px; color: #8fa3c8; }
+    .svc-note.ok { color: #5fcf8a; }
+    .svc-note.bad { color: #ff7b7b; }
+    .log-list { border: 1px solid #22314d; border-radius: 11px; overflow: hidden; background: #101a2b; }
+    .log-row { display: grid; grid-template-columns: 64px 58px 1fr; gap: 8px; padding: 7px 11px; border-bottom: 1px solid #1a2740; font-size: 11.5px; }
+    .log-row:last-child { border-bottom: 0; }
+    .log-row span { color: #6f86aa; font-family: Consolas, monospace; }
+    .log-row b { color: #8fa3c8; font-weight: 600; text-transform: uppercase; font-size: 10px; }
+    .log-row p { margin: 0; color: #dbe8ff; }
+    .log-row.warn b { color: #d8a84e; }
+    .log-row.error b, .log-row.bad b { color: #ff7b7b; }
+  </style>
+</head>
+<body>
+  <div id="simple-ui">
+    <div id="panel-title">Панель</div>
+    <div id="panel-status">загрузка…</div>
+    <div id="panel-nav" class="panel-nav" hidden></div>
+    <div id="panel"></div>
+  </div>
+  <div id="classic-ui" hidden></div>
+  <script src="/widgets.js"></script>
+  <script src="/panel-runtime.js"></script>
+</body>
+</html>

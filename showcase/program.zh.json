@@ -1,0 +1,142 @@
+{
+  "schema": "sia.showcase/1",
+  "id": "SiaPLC-AiStudio",
+  "lang": "zh",
+  "title": "SiaPLC-AiStudio — 用于整理项目需求的 AI 助手",
+  "summary": "面向新手的桌面工作室：与 AI 讨论项目构想，把设置、程序、引脚、设备、逻辑和期望的界面整理成可验证的需求与护照。支持四套主题和 RU/EN/ZH 界面。",
+  "description": [
+    {
+      "title": "它是什么",
+      "text": "SiaPLC-AiStudio 是面向早期工程阶段的工作区。用户描述想要的结果，AI 帮助把构想拆解为问题、需求、设备、逻辑、程序和未来界面。"
+    },
+    {
+      "title": "问题与人工批准",
+      "text": "工作室显示规格中的需求、问题和 AI 建议的答案。人工逐一检查和批准；安全问题需要单独核查，未批准的内容仍为草稿。"
+    },
+    {
+      "title": "设备、逻辑与护照",
+      "text": "设备和逻辑部分显示护照、驱动以及“需求 → 实现 → 验收”的关联。工作室帮助准备后续构建所需的设置、程序和引脚。"
+    },
+    {
+      "title": "界面、HMI 与 WebView2",
+      "text": "组件工坊、操作面板预览和基于 WebView2 的界面编辑器可以在平板和手机上查看构想、页面、共享层和绑定。"
+    },
+    {
+      "title": "与 SiaPLC 协同",
+      "text": "FBD 方案、代码和固件由 SiaPLC-FBD-Mini 与 SiaPLC-HMI-Mini 处理。AiStudio 仅做审计：项目由 SiaPLC-FBD-Mini 创建和保存，AiStudio 读取已完成的项目文件夹。"
+    },
+    {
+      "title": "四套主题与三种语言",
+      "text": "外观来自 web/themes 中的 JSON 主题：工程深蓝 QUBIT-11（默认）、浅色 LUMA-1、战术深色 VECTRA-9 和浅色学习 KIBER-7。RU/EN/ZH 可切换原生窗口、设置和 Web 界面。"
+    },
+    {
+      "title": "示例：Autoclave —— 一本迷你项目书",
+      "text": "Autoclave 是一个完整的教学案例：从“做一个高压灭菌器”的需求，到规格说明、问题、经人工确认的回答、要求、护照、逻辑、面板、代码与验收证据。它是开放的工程草案，不是经过认证的医疗灭菌设备。"
+    },
+    {
+      "title": "项目在 FBD 中的位置",
+      "text": "SiaPLC-FBD-Mini → 项目 → SiaPlc-ElenaMe → autoclave。磁盘路径：C:\\SiaGlobe\\Arhive\\SiaSync\\Projects\\RELEASE\\SiaPLC-FBD-Mini\\Projects\\SiaPlc-ElenaMe\\autoclave。项目就是一个带 GitHub 可用 README.md 的普通文件夹。AiStudio 仅做审计：它读取该文件夹，不创建自己的项目。"
+    },
+    {
+      "title": "工作顺序",
+      "text": "1. brief.md 逐字记录客户需求。2. requirements.json 包含15项要求、14个问题、7条假设、6条安全规则。3. answers.proposed.json 是 AI 草案。4. answers.json 记录人工批准的14/14回答。5. design.md 描述引脚、供电、逻辑与 HMI。6. project.ir.json 是机器可读的系统护照。7. panel.json、FBD 方案和 generated/ 是不同工作表示。8. validation-report.md 与 acceptance.md 列出检查与阻塞项。"
+    },
+    {
+      "title": "什么是 JSON，为什么方便",
+      "text": "JSON 是项目契约，而不是程序员的设置文件。人能读，程序能校验；实体有稳定 ID（REQ-01、Q-01、ntc1、T-01）；连线明确写出 输出 → 输入；要求关联实现与测试；AI 提案与人工决策分开；版本可在 Git 中清晰比较，一份来源驱动多种视图。"
+    },
+    {
+      "title": "文件：规格、要求、决策",
+      "text": "brief.md 是原始需求及 SHA-256。requirements.json 定义要做什么、要问什么。answers.proposed.json 是 AI 草案；answers.json 是带签名与时间的人工批准回答。design.md 描述 ESP32-S3、NTC、低电平有效继电器、两个按钮、LCD、WiFi、NVS、蜂鸣器、热熔断器、安全阀、程序和防护。validation-report.md 与 acceptance.md 保存阻塞项和 T-01…T-14 测试。"
+    },
+    {
+      "title": "project.ir.json —— 系统护照",
+      "text": "14个硬件单元、13种护照，28个逻辑块、23种类型，47条逻辑连线，6条安全规则，15条追溯记录，以及板卡引脚图和限值。主链路：NTC → 滤波 → 校准 → 回差 → 使能 AND → 脉冲 → 安全层 → 继电器。配方程序、吹扫、按钮、WiFi、NVS、LCD、蜂鸣器都在同一份 JSON 中。"
+    },
+    {
+      "title": "面板、程序和代码",
+      "text": "panel.json 是新的 SiaPLC-HMI-Mini 实时面板：3页「循环」「配方」「服务」，28个控件、10种类型，包括 trend_chart、temperature_big、status_lamp、step_timeline、action_button、wifi_setup、web_header。启动循环、停止和复位已在板上验证；台架开关会阻断物理输出。programs.json 含10个程序和4个吹扫配置。generated/ 是 ESP32 草案；hmi/ 是旧原型，不是 HMI-Mini 源文件。"
+    },
+    {
+      "title": "Markdown 文件和图片",
+      "text": "八个 Markdown 文件：README.md、brief.md、design.md、validation-report.md、acceptance.md、hmi/README.md、generated/README.md、Passports/logic/README.md。三张图片：平板、手机和吹扫中的实时读数——见下方图库。README.md 把全部内容串成可发布到 GitHub 的迷你书。"
+    },
+    {
+      "title": "已在方案中检查",
+      "text": "已在真实 ESP32-S3 上验证：scheme.json 有39个可执行块、51条连线和一张便笺——3个物理接口（NTC、LCD、WiFi）、22个逻辑块、web.server、13个 Web 块/显示。所有 ID 和端口均与 FBD 块库核对。面板3页、28个控件、10种类型，均来自 HMI-Mini 规范目录（111个控件）。固件已构建并烧录；台架循环完成25 → 125 °C（吹扫）→ 121 °C（保温），继电器始终关闭。"
+    },
+    {
+      "title": "状态与安全",
+      "text": "14个回答已批准，但 buildGate.allowed=false，deploymentAllowed=false。IR 和预设尚未批准，功率部分与硬件保护尚未审核，缺少确切型号和安全阀开启压力，T-01…T-14 仍为 pending。软件逻辑永远不能替代热熔断器、安全阀和专业电气施工。"
+    }
+  ],
+  "features": [
+    {
+      "title": "AI 需求助手",
+      "text": "关于项目的对话会整理成需求、问题、护照、逻辑和界面计划。"
+    },
+    {
+      "title": "人工批准",
+      "text": "AI 答案只是建议；批准、专家核查和签名始终由人完成。"
+    },
+    {
+      "title": "界面与 HMI 编辑器",
+      "text": "操作面板、组件、页面以及平板/手机预览。"
+    },
+    {
+      "title": "四套主题",
+      "text": "QUBIT-11、LUMA-1、VECTRA-9、KIBER-7 可实时切换并保存到 config.json。"
+    },
+    {
+      "title": "Русский, English, 中文",
+      "text": "一个语言开关控制标题栏、设置、对话框与 Web 界面。"
+    },
+    {
+      "title": "本地设置",
+      "text": "主题、字体、缩放和窗口行为保存在程序旁的 config.json 和 ui.json。"
+    }
+  ],
+  "themes": [
+    {
+      "id": "qubit-11",
+      "title": "QUBIT-11",
+      "preview": "preview-qubit-11.webp",
+      "screen": "screen-qubit-11.png"
+    },
+    {
+      "id": "luma-1",
+      "title": "LUMA-1",
+      "preview": "preview-luma-1.webp",
+      "screen": "screen-luma-1.png"
+    },
+    {
+      "id": "vectra-9",
+      "title": "VECTRA-9",
+      "preview": "preview-vectra-9.webp",
+      "screen": "screen-vectra-9.png"
+    },
+    {
+      "id": "kiber-7",
+      "title": "KIBER-7",
+      "preview": "preview-kiber-7.webp",
+      "screen": "screen-kiber-7.png"
+    }
+  ],
+  "extra_screens": [
+    {
+      "id": "autoclave-tablet",
+      "file": "autoclave-tablet.png",
+      "title": "Autoclave · 平板面板"
+    },
+    {
+      "id": "autoclave-phone",
+      "file": "autoclave-phone.png",
+      "title": "Autoclave · 手机上的同一面板"
+    },
+    {
+      "id": "autoclave-purge",
+      "file": "autoclave-purge.png",
+      "title": "Autoclave · 吹扫阶段：实时读数"
+    }
+  ]
+}

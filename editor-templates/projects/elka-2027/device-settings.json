@@ -1,0 +1,100 @@
+{
+  "format": "siaplc/device-settings/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio-TemplateBuilder (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "device-settings",
+  "version": 1,
+  "name": "Ёлка-2027",
+  "level": "A",
+  "description": "Автовыключение, плавность, удержание, антидребезг, Wi-Fi",
+  "devices": ["elka-2027"],
+  "settings": [
+    {
+      "tag": "autoOffSeconds",
+      "type": "number",
+      "label": "Автовыключение",
+      "unit": "с",
+      "value": 21600,
+      "min": 3600,
+      "max": 43200,
+      "step": 3600
+    },
+    {
+      "tag": "transitionMs",
+      "type": "number",
+      "label": "Плавность смены эффектов",
+      "unit": "мс",
+      "value": 500,
+      "min": 100,
+      "max": 3000,
+      "step": 100
+    },
+    {
+      "tag": "holdMs",
+      "type": "number",
+      "label": "Удержание кнопки для выключения",
+      "unit": "мс",
+      "value": 2000,
+      "min": 500,
+      "max": 10000,
+      "step": 100
+    },
+    {
+      "tag": "debounceMs",
+      "type": "number",
+      "label": "Антидребезг кнопки",
+      "unit": "мс",
+      "value": 30,
+      "min": 5,
+      "max": 200,
+      "step": 5
+    },
+    {
+      "tag": "wifiFallbackMs",
+      "type": "number",
+      "label": "Ожидание домашнего Wi-Fi до своей точки",
+      "unit": "мс",
+      "value": 120000,
+      "min": 30000,
+      "max": 600000,
+      "step": 10000
+    },
+    {
+      "tag": "effect",
+      "type": "select",
+      "label": "Эффект по умолчанию",
+      "unit": "",
+      "value": 0,
+      "options": [
+        "Дыхание",
+        "Бегущая волна",
+        "Радуга",
+        "Звёзды",
+        "Огонь",
+        "Снег",
+        "Стробоскоп",
+        "Сплошной цвет"
+      ]
+    },
+    {
+      "tag": "brightness",
+      "type": "number",
+      "label": "Яркость ленты по умолчанию",
+      "unit": "%",
+      "value": 80,
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    {
+      "tag": "speed",
+      "type": "number",
+      "label": "Скорость эффектов по умолчанию",
+      "unit": "",
+      "value": 5,
+      "min": 1,
+      "max": 10,
+      "step": 1
+    }
+  ],
+  "fields": []
+}

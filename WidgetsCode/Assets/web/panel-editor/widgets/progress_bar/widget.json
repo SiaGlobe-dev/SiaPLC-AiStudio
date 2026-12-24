@@ -1,0 +1,16 @@
+{
+  "id": "progress_bar",
+  "name": "Прогресс",
+  "category": "Индикаторы",
+  "purpose": "Полоса прогресса с заголовком и процентом.",
+  "params": {
+    "title": "Программа",
+    "value": 0,
+    "max": 100,
+    "unit": "%",
+    "hint": "ожидание"
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT"
+}

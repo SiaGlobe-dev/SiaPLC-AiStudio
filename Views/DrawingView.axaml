@@ -1,0 +1,9 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SiaPLC.AiStudio.Views.DrawingView">
+  <!-- «Цифровой чертёж» — HTML/CSS/JS в WebView2 (web/ir-blocks). -->
+  <Border BorderBrush="Red" BorderThickness="3">
+    <Grid x:Name="Host" />
+  </Border>
+</UserControl>

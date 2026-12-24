@@ -1,0 +1,61 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <link rel="icon" href="data:,">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="sia-build" content="@@BUILD_STAMP@@">
+  <meta name="sia-cache" content="off">
+  <title>@@PROJECT@@ · Панель оператора</title>
+  <style>@@DEVICE_CSS@@</style>
+</head>
+<body>
+  <div class="viewport" id="viewport">
+    <div class="device-stage" id="stage">
+      <div class="device" id="device">
+        <header class="hmi-header">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">A<span>°</span></div>
+            <div class="brand-text">
+              <div class="brand-name" id="projectName">@@PROJECT@@</div>
+              <div class="brand-dev" id="deviceName">@@DEVICE@@</div>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="bench-badge" id="benchBadge" hidden title="Стендовый режим">СТЕНД ВКЛ</div>
+            <button class="privacy-btn on" id="privacyToggle" type="button"
+                    title="Скрыть/показать чувствительные данные" aria-pressed="true">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8z" fill="currentColor"/>
+              </svg>
+            </button>
+
+            <div class="chip" id="linkChip"><i></i><span id="linkText">подключение…</span></div>
+            <div class="clock-wrap">
+              <div class="clock" id="clock">--:--</div>
+              <div class="date" id="clockDate">—</div>
+            </div>
+          </div>
+        </header>
+        <div class="canvas" id="canvas"></div>
+        <footer class="hint-bar">
+          <span id="hintBar">Загрузка панели…</span>
+          <span class="build-stamp" id="buildStamp" title="Отпечаток сборки прошивки">сборка @@BUILD_STAMP@@ · @@BUILD_DATE@@</span>
+          <button class="mode-btn" id="modeToggle" type="button">Телефон</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="panel-data">@@PANEL_JSON@@</script>
+  <script type="application/json" id="operator-data">@@OPERATOR_JSON@@</script>
+  <script type="application/json" id="widgets-data">@@WIDGETS_JSON@@</script>
+  <script>@@DEVICE_JS@@</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Единый стандарт виджета 2.0 · тема.
+   Хост задаёт data-theme на <html>: dark (по умолчанию), black (OLED), light.
+   Виджет не знает конкретных цветов: он читает только переменные.
+   Три слоя: экран (=--sia-bg) → подложка панели (--sia-panel) → карточка виджета
+   (--sia-card). Карточка в тёмных темах темнее подложки, чтобы читалась без рамки.
+   color-scheme обязателен: без него браузер считает кадр светлым и заливает
+   его холст белым — в углах карточки появляются белые треугольники. */
+
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --sia-bg: #070b14;        /* слой 1: самый глубокий фон экрана */
+  --sia-panel: #151f32;     /* слой 2: серо-синяя подложка панели */
+  --sia-card: #0b1220;      /* слой 3: карточка виджета (темнее подложки) */
+  --sia-border: transparent;
+  --sia-text: #e8f0ff;
+  --sia-muted: #8fa3c8;
+  --sia-accent: #38bdf8;
+  --sia-warn: #d8a84e;
+  --sia-good: #4ade80;
+  --sia-bad: #ff7b7b;
+
+  /* алиасы старого стандарта — читают готовые киты */
+  --bg: var(--sia-bg);
+  --panel: var(--sia-panel);
+  --card: var(--sia-card);
+  /* --line — рамки интерфейса (панели, чипы), это НЕ рамка карточки виджета. */
+  --line: #22314d;
+  --text: var(--sia-text);
+  --muted: var(--sia-muted);
+  --dim: var(--sia-muted);
+  --acc: var(--sia-accent);
+  --accent: var(--sia-accent);
+  --highlight: #ffd166;
+  --text-hover: #ffd166;
+  --btn-text: #06210f;
+}
+
+html[data-theme="black"] {
+  color-scheme: dark;
+  --sia-bg: #000000;
+  --sia-panel: #141414;
+  --sia-card: #070707;
+  --sia-border: transparent;
+  --sia-text: #ffffff;
+  --sia-muted: #9ca3af;
+  --sia-accent: #38bdf8;
+  --sia-warn: #e0b25a;
+  --sia-good: #4ade80;
+  --sia-bad: #ff8a8a;
+
+  --bg: var(--sia-bg);
+  --panel: var(--sia-panel);
+  --card: var(--sia-card);
+  --line: #1f1f1f;
+  --text: var(--sia-text);
+  --muted: var(--sia-muted);
+  --dim: var(--sia-muted);
+  --acc: var(--sia-accent);
+  --accent: var(--sia-accent);
+  --highlight: #ffd166;
+  --text-hover: #ffd166;
+  --btn-text: #06210f;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --sia-bg: #e2e8f0;
+  --sia-panel: #f1f5f9;
+  --sia-card: #ffffff;
+  --sia-border: #cbd5e1;
+  --sia-text: #0f172a;
+  --sia-muted: #475569;
+  --sia-accent: #1d4ed8;
+  --sia-warn: #b45309;
+  --sia-good: #15803d;
+  --sia-bad: #b91c1c;
+
+  --bg: var(--sia-bg);
+  --panel: var(--sia-panel);
+  --card: var(--sia-card);
+  --line: #cbd5e1;
+  --text: var(--sia-text);
+  --muted: var(--sia-muted);
+  --dim: var(--sia-muted);
+  --acc: var(--sia-accent);
+  --accent: var(--sia-accent);
+  --highlight: #b45309;
+  --text-hover: #b45309;
+  --btn-text: #ffffff;
+}
+
+/* Акцент виджета (параметр accent). auto — берёт акцент темы. */
+html[data-accent="blue"] { --sia-accent: #3b82f6; --acc: #3b82f6; --accent: #3b82f6; }
+html[data-accent="green"] { --sia-accent: #22c55e; --acc: #22c55e; --accent: #22c55e; }
+html[data-accent="amber"] { --sia-accent: #f59e0b; --acc: #f59e0b; --accent: #f59e0b; }
+html[data-accent="red"] { --sia-accent: #ef4444; --acc: #ef4444; --accent: #ef4444; }
+
+html[data-theme] body {
+  color: var(--sia-text);
+}

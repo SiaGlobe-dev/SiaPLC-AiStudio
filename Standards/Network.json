@@ -1,0 +1,11 @@
+{
+    "license":  "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+    "ssid":  "",
+    "password":  "",
+    "webUser":  "admin",
+    "webPassword":  "",
+    "webAuth":  false,
+    "bake":  false,
+    "apPassword":  "",
+    "fallbackMs":  120000
+}

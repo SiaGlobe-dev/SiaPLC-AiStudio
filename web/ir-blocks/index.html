@@ -1,0 +1,65 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- MANIFEST-FOOTER-MIT · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · Лицензия: MIT -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Автоклав — блоки и связи · SiaPLC</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="title-wrap">
+    <h1>Автоклав — цифровой чертёж</h1>
+    <p class="subtitle">Блоки и связи проекта <b>autoclave</b> · данные: project.ir.json · снимок 2026-11-25 · студия 0.1.257</p>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<nav class="toolbar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-view="logic" role="tab">Логика и сигналы</button>
+    <button class="tab" data-view="assembly" role="tab">Монтаж · оборудование</button>
+    <button class="tab" data-view="programs" role="tab">Программы и защиты</button>
+  </div>
+  <div class="tools">
+    <div class="zoom" id="zoomTools">
+      <button id="zoomOut" title="Мельче">−</button>
+      <span id="zoomVal">100%</span>
+      <button id="zoomIn" title="Крупнее">+</button>
+      <button id="zoomFit">Вписать</button>
+      <button id="zoom100">100%</button>
+    </div>
+    <button id="flowBtn">Поток: выкл</button>
+    <button id="resetBtn">Сбросить подсветку</button>
+    <button id="layoutReset">Сбросить раскладку</button>
+    <button id="exportSvgForm">SVG как на форме</button>
+    <button id="exportSvg">SVG 2</button>
+    <button id="exportHtml">HTML (светлый)</button>
+    <button id="capturePng">PNG как на форме</button>
+    <button id="exportPng">Экспорт PNG</button>
+  </div>
+</nav>
+
+<div class="legend" id="legend"></div>
+
+<main>
+  <div id="viewport"><div id="canvas"></div></div>
+  <aside id="detail"></aside>
+</main>
+
+<footer class="foot">
+  SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: <a href="https://siaplc.ru" target="_blank" rel="noopener" style="cursor:pointer">https://siaplc.ru</a> · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT
+</footer>
+
+<script>
+  // Данные приходят с локального сервера студии: снимок project.ir.json проекта.
+  (function () {
+    const caseId = new URLSearchParams(location.search).get('case') || 'autoclave';
+    document.write('<script src="/api/ir-blocks/data.js?case=' + encodeURIComponent(caseId) + '"><\/script>');
+  })();
+</script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "hardware",
+  "category": "net",
+  "scope": "standard",
+  "id": "net.wifi",
+  "version": "1.0.0",
+  "name": "WiFi STA/AP",
+  "human": {
+    "icon": "📶",
+    "problem": "Плата без сети — «слепой ящик», нет веб-панели и удалённого контроля.",
+    "how": "ESP32 поднимает точку доступа для настройки, затем подключается к домашней сети.",
+    "tip": "Учётку держите в секретах, не в коде; при слабом сигнале — внешняя антенна."
+  },
+  "terminals": [],
+  "parameters": {
+    "mode": {
+      "type": "enum",
+      "options": [
+        "sta",
+        "sta_ap"
+      ],
+      "default": "sta_ap"
+    },
+    "fallbackMs": {
+      "type": "integer",
+      "default": 120000
+    }
+  },
+  "codegenKey": "wifi"
+}

@@ -1,0 +1,852 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<chrome:ChromeWindow xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SiaPLC.AiStudio.ViewModels"
+        xmlns:controls="using:SiaPLC.AiStudio.Controls"
+        xmlns:views="using:SiaPLC.AiStudio.Views"
+        xmlns:cases="using:SiaPLC.AiStudio.Cases"
+        xmlns:chrome="using:SiaChromeKit"
+        x:Class="SiaPLC.AiStudio.Views.MainWindow"
+        x:DataType="vm:CaseWorkspaceViewModel"
+        Title="{Binding WindowTitle}"
+        Width="1500" Height="940"
+        MinWidth="1100" MinHeight="700"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackground}"
+        FontSize="18"
+        FontFamily="Segoe UI">
+
+  <Window.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector="Border.pill">
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="12,7" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+    </Style>
+    <Style Selector="Button.ghost">
+      <Setter Property="Background" Value="{DynamicResource SecondaryBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="10,6" />
+    </Style>
+    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SecondaryHover}" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="Background" Value="{DynamicResource InputBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource InputForeground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Margin" Value="0,3,4,0" />
+    </Style>
+    <Style Selector="TabItem:selected">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+
+    <!-- Меню слева: вкладки живут в колонке навигации, их полоса в TabControl скрыта. -->
+    <Style Selector="ListBox#NavList">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="8" />
+    </Style>
+    <Style Selector="ListBox#NavList ListBoxItem">
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox#NavList ListBoxItem:selected">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <Style Selector="TabControl#Tabs /template/ ItemsPresenter#PART_ItemsPresenter">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- Поле проекта живёт на панели кита: та же полупрозрачная подложка и белый текст. -->
+    <Style Selector="ComboBox.panel-combo">
+      <Setter Property="Background" Value="{DynamicResource PanelPill}" />
+      <Setter Property="Foreground" Value="{DynamicResource PanelText}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PanelHover}" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>  </Window.Styles>
+
+
+  <chrome:ChromeWindow.Body>
+  <Grid RowDefinitions="*,28" Background="{DynamicResource AppBackground}">
+    <!-- ───────── workspace ───────── -->
+    <Grid x:Name="WorkspaceRoot" ColumnDefinitions="232,*">
+
+      <!-- навигация слева -->
+      <Border Background="{DynamicResource ChromeBackground}" BorderBrush="{DynamicResource BorderBrushSoft}"
+              BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,*,Auto">
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ListBox x:Name="NavList" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+              <ListBoxItem Content="Обзор" />
+              <ListBoxItem Content="Вопросы" />
+              <ListBoxItem Content="Требования" />
+              <ListBoxItem Content="Оборудование" />
+              <ListBoxItem Content="Логика" />
+              <ListBoxItem Content="Паспорта оборудования" />
+              <ListBoxItem Content="Паспорта логики" />
+              <ListBoxItem Content="Редактор интерфейса" />
+              <ListBoxItem Content="Проверка" />
+              <ListBoxItem Content="Прошивка" />
+              <ListBoxItem Content="Секреты" />
+            </ListBox>
+          </ScrollViewer>
+
+          <Button Grid.Row="2" Classes="ghost" Content="Мастерская виджетов" Click="OnOpenInspector"
+                  Margin="10,6,10,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+
+        </Grid>
+      </Border>
+
+      <!-- центр -->
+      <TabControl Grid.Column="1" x:Name="Tabs" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" Margin="0">
+        <TabItem Header="Обзор">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="18,12,24,24" Spacing="14">
+              <Border Classes="card">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="СОСТОЯНИЕ ПРОЕКТА" Classes="section" />
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Ellipse Width="10" Height="10" Fill="{Binding BuildBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding BuildStatusText}" FontWeight="SemiBold" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding BuildStatusDetail}"
+                             Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                  <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="0,2,0,0">
+                    <Border Classes="pill" Background="{DynamicResource SecondaryBackground}">
+                      <TextBlock Text="{Binding ApprovedText}" />
+                    </Border>
+                    <Border Classes="pill" Background="{DynamicResource SecondaryBackground}">
+                      <TextBlock Text="{Binding BlockingText}" />
+                    </Border>
+                  </WrapPanel>                  <TextBlock Text="{Binding CountersText}"
+                             Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding ConnectionsText}"
+                             Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                  <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="0,4,0,0">
+                    <Button Classes="primary" Content="Следующий вопрос" Command="{Binding NextQuestionCommand}" />
+                    <Button Classes="ghost" Content="Открыть проверку" Command="{Binding ShowDiagnosticsCommand}" />
+                    <Button Classes="ghost" Content="Сбросить к утверждённым" Command="{Binding ResetAnswersCommand}" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="7">
+                  <TextBlock Text="{Binding ApprovedText}" />
+                  <TextBlock Text="{Binding BlockingText}" Foreground="{DynamicResource AccentBrush}" />
+                  <TextBlock Text="ПОЧЕМУ НЕЛЬЗЯ СОБРАТЬ" Classes="section" Margin="0,4,0,0" />
+                  <ItemsControl ItemsSource="{Binding BuildReasons}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:DiagnosticRowViewModel">
+                        <TextBlock Text="{Binding Detail}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,4" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="{Binding AnswerStatus}"
+                             Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="ТЗ ЗАКАЗЧИКА" Classes="section" />
+                  <TextBlock Text="Исходный текст сохранён дословно. ИИ разложил его на требования и вопросы." Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card">
+                <controls:MarkdownView Markdown="{Binding BriefMarkdown}" />
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Вопросы">
+          <Grid RowDefinitions="Auto,*" Margin="18,12,18,10">
+            <StackPanel Spacing="4" Margin="0,0,0,10">
+              <TextBlock Text="ВОПРОСЫ, КОТОРЫЕ НУЖНО РЕШИТЬ" Classes="section" />
+              <TextBlock Text="Ответы предложены ИИ. Утверждайте по одному; вопросы безопасности требуют отдельной проверки." Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Questions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CaseQuestionViewModel">
+                    <Border Classes="card" Margin="0,0,0,10">
+                      <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+                          <Border Classes="pill" Background="{DynamicResource SecondaryBackground}">
+                            <TextBlock Text="{Binding Id}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimary}" />
+                          </Border>
+                          <Border Grid.Column="1" Classes="pill" Background="{DynamicResource SuccessBackground}" IsVisible="{Binding IsBlocking}">
+                            <TextBlock Text="блокирует" Foreground="{DynamicResource SuccessForeground}" />
+                          </Border>
+                          <Border Grid.Column="1" Classes="pill" Background="{DynamicResource DangerBackground}" IsVisible="{Binding IsSafetyCritical}"
+                                  Margin="70,0,0,0">
+                            <TextBlock Text="безопасность" Foreground="{DynamicResource DangerForeground}" />
+                          </Border>
+                          <TextBlock Grid.Column="2" Text="{Binding RequirementId}"
+                                     Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                          <Border Grid.Column="3" Classes="pill" Background="{Binding StatusBrush}">
+                            <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource OnAccentBrush}" />
+                          </Border>
+                        </Grid>
+
+                        <TextBlock Text="{Binding Text}" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" LineHeight="19" />
+
+                        <Border Background="{DynamicResource ChromeBackground}" CornerRadius="8" Padding="12">
+                          <StackPanel Spacing="5">
+                            <TextBlock Text="ПРЕДЛОЖЕННЫЙ ОТВЕТ" Classes="section" />
+                            <TextBlock Text="{Binding DisplayAnswer}" TextWrapping="Wrap"
+                                       LineHeight="18" IsVisible="{Binding !IsEditing}" />
+                            <TextBox Text="{Binding DraftAnswer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsVisible="{Binding IsEditing}" AcceptsReturn="True" TextWrapping="Wrap"
+                                     MinHeight="80" />
+                            <TextBlock Text="{Binding Rationale}" Foreground="{DynamicResource TextPrimary}"
+                                       TextWrapping="Wrap" Margin="0,3,0,0" />
+                          </StackPanel>
+                        </Border>
+
+                        <CheckBox Content="Проверено специалистом" IsVisible="{Binding IsSafetyCritical}"
+                                  IsEnabled="{Binding !IsApproved}"
+                                  IsChecked="{Binding SafetyConfirmed, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding SafetyHint}" Foreground="{DynamicResource AccentBrush}"
+                                   TextWrapping="Wrap" IsVisible="{Binding ShowSafetyHint}" />
+                        <TextBlock Text="{Binding SafetyConfirmedText}" Foreground="{DynamicResource SuccessForeground}"
+                                   FontWeight="SemiBold" TextWrapping="Wrap"
+                                   IsVisible="{Binding ShowSafetyConfirmed}" />
+                        <TextBlock Text="{Binding StaleHint}" Foreground="{DynamicResource WarningForeground}"
+                                   FontWeight="SemiBold" TextWrapping="Wrap"
+                                   IsVisible="{Binding ShowStaleHint}" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Button Classes="primary" Content="Утвердить" Command="{Binding ApproveCommand}"
+                                  IsEnabled="{Binding CanApprove}" />
+                          <Button Classes="ghost" Content="Изменить" Command="{Binding EditCommand}"
+                                  IsVisible="{Binding !IsEditing}" />
+                          <Button Classes="primary" Content="Сохранить" Command="{Binding SaveCommand}"
+                                  IsVisible="{Binding IsEditing}" />
+                          <Button Classes="ghost" Content="Отмена" Command="{Binding CancelCommand}"
+                                  IsVisible="{Binding IsEditing}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Требования">
+          <Grid RowDefinitions="Auto,Auto,*" Margin="18,12,18,10">
+            <StackPanel Spacing="4" Margin="0,0,0,10">
+              <TextBlock Text="ТРЕБОВАНИЯ ИЗ ТЗ" Classes="section" />
+              <TextBlock Text="Требование → реализация → тест. Пока схема не построена, это план." Foreground="{DynamicResource TextPrimary}" />
+            </StackPanel>
+            <Border Grid.Row="1" Background="{DynamicResource SurfaceBackground}" CornerRadius="7" Padding="9,6">
+              <Grid ColumnDefinitions="64,*,110,250">
+                <TextBlock Text="ID" Classes="section" />
+                <TextBlock Grid.Column="1" Text="Требование" Classes="section" />
+                <TextBlock Grid.Column="2" Text="Статус" Classes="section" />
+                <TextBlock Grid.Column="3" Text="Приёмка" Classes="section" />
+              </Grid>
+            </Border>
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Requirements}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RequirementRowViewModel">
+                    <Border BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="9,8">
+                      <Grid ColumnDefinitions="64,*,110,250">
+                        <TextBlock Text="{Binding Id}" FontFamily="Consolas"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                        <StackPanel Grid.Column="1" Spacing="2" Margin="0,0,10,0">
+                          <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding ImplementsText}"
+                                     Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="2" Classes="pill" Background="{Binding StatusBrush}"
+                                HorizontalAlignment="Left">
+                          <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource OnAccentBrush}" />
+                        </Border>
+                        <TextBlock Grid.Column="3" Text="{Binding Acceptance}"
+                                   Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Оборудование">
+          <Grid RowDefinitions="Auto,Auto,*" Margin="18,12,18,10">
+            <StackPanel Spacing="4" Margin="0,0,0,10">
+              <TextBlock Text="ОБОРУДОВАНИЕ И ПАСПОРТА" Classes="section" />
+              <TextBlock Text="Что подключено, к какому паспорту и есть ли драйвер." Foreground="{DynamicResource TextPrimary}" />
+            </StackPanel>
+            <Border Grid.Row="1" Background="{DynamicResource SurfaceBackground}" CornerRadius="7" Padding="9,6">
+              <Grid ColumnDefinitions="120,210,*,100">
+                <TextBlock Text="Устройство" Classes="section" />
+                <TextBlock Grid.Column="1" Text="Паспорт" Classes="section" />
+                <TextBlock Grid.Column="2" Text="Требования" Classes="section" />
+                <TextBlock Grid.Column="3" Text="Драйвер" Classes="section" />
+              </Grid>
+            </Border>
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Hardware}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:HardwareRowViewModel">
+                    <Border BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="9,8">
+                      <Grid ColumnDefinitions="120,210,*,100">
+                        <TextBlock Text="{Binding Id}" FontFamily="Consolas"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Passport}" FontFamily="Consolas"
+                                   Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="2" Text="{Binding Requirements}"
+                                   Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                        <Border Grid.Column="3" Classes="pill" Background="{Binding StatusBrush}"
+                                HorizontalAlignment="Left">
+                          <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource OnAccentBrush}" />
+                        </Border>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Логика">
+          <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,*" Margin="18,12,18,10">
+            <StackPanel Spacing="4" Margin="0,0,0,10">
+              <TextBlock Text="ЛОГИКА И ПРОГРАММЫ" Classes="section" />
+              <TextBlock Text="{Binding ConnectionsText}" Foreground="{DynamicResource TextPrimary}" />
+            </StackPanel>
+            <Border Grid.Row="1" Background="{DynamicResource SurfaceBackground}" CornerRadius="7" Padding="9,6">
+              <Grid ColumnDefinitions="160,240,*">
+                <TextBlock Text="Блок" Classes="section" />
+                <TextBlock Grid.Column="1" Text="Паспорт" Classes="section" />
+                <TextBlock Grid.Column="2" Text="Статус" Classes="section" />
+              </Grid>
+            </Border>
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Logic}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LogicRowViewModel">
+                    <Border BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="9,6">
+                      <Grid ColumnDefinitions="160,240,*">
+                        <TextBlock Text="{Binding Id}" FontFamily="Consolas"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Passport}" FontFamily="Consolas"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                        <Border Grid.Column="2" Classes="pill" Background="{Binding StatusBrush}"
+                                HorizontalAlignment="Left">
+                          <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource OnAccentBrush}" />
+                        </Border>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Grid.Row="3" Text="ПРЕСЕТЫ ПРОГРАММ" Classes="section" Margin="0,12,0,6" />
+            <Border Grid.Row="4" Background="{DynamicResource SurfaceBackground}" CornerRadius="7" Padding="9,6">
+              <Grid ColumnDefinitions="44,*,90,90,90">
+                <TextBlock Text="№" Classes="section" />
+                <TextBlock Grid.Column="1" Text="Название" Classes="section" />
+                <TextBlock Grid.Column="2" Text="Темп." Classes="section" />
+                <TextBlock Grid.Column="3" Text="Время" Classes="section" />
+                <TextBlock Grid.Column="4" Text="Продувка" Classes="section" />
+              </Grid>
+            </Border>
+            <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PresetRowViewModel">
+                    <Border BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="9,5">
+                      <Grid ColumnDefinitions="44,*,90,90,90">
+                        <TextBlock Text="{Binding Id}" FontFamily="Consolas"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Name}" />
+                        <TextBlock Grid.Column="2" Text="{Binding TemperatureText}"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                        <TextBlock Grid.Column="3" Text="{Binding DurationText}"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                        <TextBlock Grid.Column="4" Text="{Binding PurgeText}"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Паспорта оборудования">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="18,12,24,24" Spacing="14">
+              <TextBlock Text="ПАСПОРТА ОБОРУДОВАНИЯ" Classes="section" />
+              <TextBlock Text="Библиотека устройств: что это, зачем нужно и как подключить без ошибок."
+                         Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+
+              <ItemsControl ItemsSource="{Binding HardwarePassportCards}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PassportCardViewModel">
+                    <Border Classes="card" Width="460" Margin="0,0,14,14" Padding="16">
+                      <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <TextBlock Text="{Binding Icon}" FontSize="24" VerticalAlignment="Top" />
+                          <StackPanel Grid.Column="1" Margin="10,0,8,0" Spacing="2">
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="17"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding IdVersion}" FontFamily="Consolas" FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Spacing="4" HorizontalAlignment="Right">
+                            <Border Classes="pill" Background="{DynamicResource SecondaryBackground}">
+                              <TextBlock Text="{Binding CategoryLabel}" FontSize="12"
+                                         Foreground="{DynamicResource AccentBrush}" />
+                            </Border>
+                            <Border Classes="pill" Background="{Binding StateBrush}">
+                              <TextBlock Text="{Binding StateText}" FontSize="12"
+                                         Foreground="{DynamicResource OnAccentBrush}" />
+                            </Border>
+                          </StackPanel>
+                        </Grid>
+
+                        <Border Background="{DynamicResource SecondaryBackground}"
+                                BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1"
+                                CornerRadius="8" Padding="10">
+                          <StackPanel Spacing="4">
+                            <TextBlock Text="В ЧЁМ ПРОБЛЕМА БЕЗ НЕГО" FontWeight="SemiBold" FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}" />
+                            <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" LineHeight="20" />
+                          </StackPanel>
+                        </Border>
+
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="КАК РАБОТАЕТ НА ПАЛЬЦАХ" FontWeight="SemiBold" FontSize="12"
+                                     Foreground="{DynamicResource TextMuted}" />
+                          <TextBlock Text="{Binding How}" TextWrapping="Wrap" LineHeight="20" />
+                        </StackPanel>
+
+                        <Border IsVisible="{Binding HasTip}"
+                                Background="{DynamicResource WarningCardBackground}"
+                                BorderBrush="{DynamicResource WarningCardBorder}"
+                                BorderThickness="3,0,0,0" CornerRadius="0,8,8,0" Padding="10">
+                          <StackPanel Spacing="3">
+                            <TextBlock Text="СОВЕТ МАСТЕРА" FontWeight="SemiBold" FontSize="12"
+                                       Foreground="{DynamicResource WarningCardBorder}" />
+                            <TextBlock Text="{Binding Tip}" TextWrapping="Wrap" LineHeight="20" />
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="Паспорта логики">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="18,12,24,24" Spacing="14">
+              <TextBlock Text="ПАСПОРТА ЛОГИКИ" Classes="section" />
+              <TextBlock Text="Библиотека логических блоков: какую задачу решает, как работает и совет мастера."
+                         Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+
+              <ItemsControl ItemsSource="{Binding LogicPassportCards}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PassportCardViewModel">
+                    <Border Classes="card" Width="460" Margin="0,0,14,14" Padding="16">
+                      <StackPanel Spacing="10">
+                        <!-- шапка: иконка, название, id·версия, бейджи -->
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <TextBlock Text="{Binding Icon}" FontSize="24" VerticalAlignment="Top" />
+                          <StackPanel Grid.Column="1" Margin="10,0,8,0" Spacing="2">
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="17"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding IdVersion}" FontFamily="Consolas" FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Spacing="4" HorizontalAlignment="Right">
+                            <Border Classes="pill" Background="{DynamicResource SecondaryBackground}">
+                              <TextBlock Text="{Binding CategoryLabel}" FontSize="12"
+                                         Foreground="{DynamicResource AccentBrush}" />
+                            </Border>
+                            <Border Classes="pill" Background="{Binding StateBrush}">
+                              <TextBlock Text="{Binding StateText}" FontSize="12"
+                                         Foreground="{DynamicResource OnAccentBrush}" />
+                            </Border>
+                          </StackPanel>
+                        </Grid>
+
+                        <!-- проблема -->
+                        <Border Background="{DynamicResource SecondaryBackground}"
+                                BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1"
+                                CornerRadius="8" Padding="10">
+                          <StackPanel Spacing="4">
+                            <TextBlock Text="В ЧЁМ ПРОБЛЕМА БЕЗ НЕГО" FontWeight="SemiBold" FontSize="12"
+                                       Foreground="{DynamicResource TextMuted}" />
+                            <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" LineHeight="20" />
+                          </StackPanel>
+                        </Border>
+
+                        <!-- как работает -->
+                        <StackPanel Spacing="4">
+                          <TextBlock Text="КАК РАБОТАЕТ НА ПАЛЬЦАХ" FontWeight="SemiBold" FontSize="12"
+                                     Foreground="{DynamicResource TextMuted}" />
+                          <TextBlock Text="{Binding How}" TextWrapping="Wrap" LineHeight="20" />
+                        </StackPanel>
+
+                        <!-- совет мастера -->
+                        <Border IsVisible="{Binding HasTip}"
+                                Background="{DynamicResource WarningCardBackground}"
+                                BorderBrush="{DynamicResource WarningCardBorder}"
+                                BorderThickness="3,0,0,0" CornerRadius="0,8,8,0" Padding="10">
+                          <StackPanel Spacing="3">
+                            <TextBlock Text="СОВЕТ МАСТЕРА" FontWeight="SemiBold" FontSize="12"
+                                       Foreground="{DynamicResource WarningCardBorder}" />
+                            <TextBlock Text="{Binding Tip}" TextWrapping="Wrap" LineHeight="20" />
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="Редактор интерфейса">
+          <Grid RowDefinitions="Auto,*" Margin="14,10,14,12">
+            <!-- панель инструментов редактора -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8"
+                  Margin="0,0,0,10" x:Name="PanelEditorBar">
+              <Border Classes="pill" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center">
+                <TextBlock Text="РЕДАКТОР ИНТЕРФЕЙСА" FontWeight="SemiBold" Foreground="White" />
+              </Border>
+              <TextBlock Grid.Column="1"
+                         Text="Страницы, общий слой, планшет и телефон. Интерфейс сохраняется в проект автоматически." Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"
+                         TextWrapping="Wrap" Margin="6,0,0,0" />
+              <Button Grid.Column="2" Classes="ghost" Content="Обновить" Click="OnPanelEditorReloadClick" />
+              <Button Grid.Column="3" Classes="ghost" Content="Браузер" Click="OnPanelEditorBrowserClick" />
+            </Grid>
+
+            <Border Grid.Row="1" Background="#0A0F18" CornerRadius="12"
+                    BorderBrush="#1E2A3C" BorderThickness="1" ClipToBounds="True">
+              <Grid>
+                <views:WebView2Panel x:Name="PanelEditorHost" />
+                <Border x:Name="HmiStage" IsVisible="False" Background="#0A0F18">
+                  <Grid>
+                    <Border x:Name="HmiFrame" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Background="#070B14" BorderBrush="#22314D" BorderThickness="1"
+                            CornerRadius="14" ClipToBounds="True">
+                      <views:WebView2Panel x:Name="HmiHost" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                  </Grid>
+                </Border>
+              </Grid>
+            </Border>
+          </Grid>
+        </TabItem>
+
+
+
+        <TabItem Header="Проверка">
+          <Grid RowDefinitions="Auto,Auto,*" Margin="18,12,18,10">
+            <StackPanel Spacing="4" Margin="0,0,0,10">
+              <TextBlock Text="ПРОВЕРКА ПРОЕКТА" Classes="section" />
+              <TextBlock Text="Ошибки блокируют сборку. Предупреждения нужно подтвердить." Foreground="{DynamicResource TextPrimary}" />
+            </StackPanel>
+
+            <Border Grid.Row="1" Classes="card" Margin="0,0,0,10" Padding="12">
+              <StackPanel Spacing="8">
+                <TextBlock Text="ТЕСТОВЫЙ ДОПУСК ИИ" Classes="section" />
+                <TextBlock Text="{Binding DelegationStatus}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding DelegationProjectTitle, StringFormat='Выбранный проект: {0}'}"
+                           Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                <WrapPanel ItemHeight="34">
+                  <TextBlock Text="Проект:" VerticalAlignment="Center" />
+                  <ComboBox ItemsSource="{Binding DelegationProjects}"
+                            SelectedItem="{Binding DelegationProject}" Width="230">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Title}" />
+                          <TextBlock Text="{Binding Id}" Foreground="{DynamicResource TextPrimary}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Text="Срок, ч:" VerticalAlignment="Center" />
+                  <TextBox Text="{Binding DelegationHours}" Width="58" />
+                  <TextBlock Text="Кому:" VerticalAlignment="Center" />
+                  <TextBox Text="{Binding DelegationSubject}" Width="150" />
+                  <CheckBox Content="Прошивать стенд" IsChecked="{Binding DelegationAllowFlash}" />
+                  <CheckBox Content="Силовые/аппаратные (не рекомендуется)" IsChecked="{Binding DelegationAllowSafety}" />
+                  <Button Content="Выдать допуск" Command="{Binding CreateDelegationCommand}" />
+                  <Button Content="Отозвать" Command="{Binding RevokeDelegationCommand}" />
+                </WrapPanel>
+                <TextBox Text="{Binding DelegationToken}" IsReadOnly="True" TextWrapping="Wrap"
+                         Watermark="Токен показывается один раз — передайте его ИИ" />
+                <TextBlock Text="Допуск действует только на этот проект и не заменяет человеческое утверждение. Release и силовые вопросы без отдельного разрешения закрыты."
+                           Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Diagnostics}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DiagnosticRowViewModel">
+                    <Border Classes="card" Margin="0,0,0,8" Padding="10">
+                      <Grid ColumnDefinitions="28,*" ColumnSpacing="8">
+                        <Border Width="24" Height="24" CornerRadius="12" Background="{Binding Brush}"
+                                VerticalAlignment="Top">
+                          <TextBlock Text="{Binding Icon}" FontWeight="Bold" Foreground="{DynamicResource OnAccentBrush}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                          <TextBlock Text="{Binding Message}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource TextPrimary}"
+                                     TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Code}" FontFamily="Consolas"
+                                     Foreground="{DynamicResource TextPrimary}" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Прошивка">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,16" Spacing="12">
+              <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+                  <StackPanel Spacing="7">
+                    <TextBlock Text="ГЕНЕРАЦИЯ ПРОШИВКИ" Classes="section" />
+                    <TextBlock Text="{Binding CodeStatusText}" FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding CodeNote}"
+                               Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                    <WrapPanel>
+                      <Border Classes="pill" Background="{Binding CodeGateBrush}" Margin="0,0,8,4">
+                        <TextBlock Text="{Binding CodeGateText}" Foreground="{Binding CodeGateTextBrush}" />
+                      </Border>
+                      <Border Classes="pill" Background="{DynamicResource SecondaryBackground}" Margin="0,0,8,4">
+                        <TextBlock Text="{Binding CodePassportsText}"
+                                   Foreground="{DynamicResource TextPrimary}" />
+                      </Border>
+                    </WrapPanel>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center" MinWidth="210">
+                    <Button Classes="primary" Content="Сгенерировать черновик"
+                            Command="{Binding GenerateCodeCommand}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    <Button Classes="ghost" Content="Открыть папку"
+                            Command="{Binding OpenCodeFolderCommand}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="ВЕБ-ПАНЕЛЬ · ПАРОЛЬ" Classes="section" />
+                  <CheckBox Content="Не запрашивать пароль в веб-панели (только для стенда)"
+                            IsChecked="{Binding WebPanelWithoutPassword, Mode=TwoWay}" />
+                  <TextBlock Text="{Binding WebAuthHint}" TextWrapping="Wrap"
+                             Foreground="{DynamicResource TextPrimary}" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="ВЫХОД" Classes="section" />
+                  <TextBlock Text="{Binding CodePath}" FontFamily="Consolas"
+                             TextWrapping="Wrap" Foreground="{DynamicResource TextPrimary}" />
+                  <TextBlock Text="{Binding CodeLockText}"
+                             Foreground="{DynamicResource TextPrimary}" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="ПЛАТА И ПОРТ · API" Classes="section" />
+                  <TextBlock Text="{Binding HardwareApiUrl}" FontFamily="Consolas"
+                             TextWrapping="Wrap" Foreground="{DynamicResource TextPrimary}" />
+                  <TextBlock Text="{Binding HardwareApiNote}"
+                             Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="WI-FI В NVS ПО COM-ПОРТУ" Classes="section" />
+                  <TextBlock Text="Сервисная запись домашней сети прямо в NVS платы: пароль не попадает ни в прошивку, ни в файлы проекта. Плата перезапустится."
+                             TextWrapping="Wrap" Foreground="{DynamicResource TextPrimary}" />
+                  <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="COM-порт" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding FlashPort, Mode=TwoWay}" />
+                  </Grid>
+                  <TextBox Text="{Binding ProvisionSsid, Mode=TwoWay}" Watermark="Имя домашней сети (SSID)" />
+                  <TextBox Text="{Binding ProvisionPassword, Mode=TwoWay}" Watermark="Пароль домашней сети"
+                           PasswordChar="&#x25CF;" />
+                  <Button Classes="primary" Content="Записать Wi-Fi в NVS по COM-порту"
+                          Command="{Binding ProvisionWifiCommand}"
+                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                  <TextBlock Text="{Binding ProvisionStatus}" TextWrapping="Wrap"
+                             Foreground="{DynamicResource TextPrimary}" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="ФАЙЛЫ · SHA-256" Classes="section" />
+                  <TextBlock Text="{Binding CodeFilesText}" FontFamily="Consolas"
+                             TextWrapping="Wrap" LineHeight="16" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Background="{DynamicResource WarningCardBackground}" BorderBrush="{DynamicResource WarningCardBorder}">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="ПОЧЕМУ ПРОШИВКА МОЖЕТ БЫТЬ ЗАПРЕЩЕНА" Classes="section" />
+                  <TextBlock Text="{Binding CodeReasonsText}" TextWrapping="Wrap"
+                             Foreground="{DynamicResource TextPrimary}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Секреты">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="SecretsPanel" Margin="18,12,24,24" Spacing="14"
+                        x:DataType="vm:SecretsViewModel">
+              <Border Classes="card">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="СЕКРЕТЫ СТУДИИ" Classes="section" />
+                  <TextBlock Text="{Binding PathText}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding HintText}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card">
+                <StackPanel Spacing="10">
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SecretRowViewModel">
+                        <Grid ColumnDefinitions="240,*,120" Margin="0,0,0,10">
+                          <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                          <TextBox Grid.Column="1" Text="{Binding Value, Mode=TwoWay}" Margin="8,0"
+                                   PasswordChar="{Binding PasswordChar}" />
+                          <Button Grid.Column="2" Classes="ghost" Content="{Binding RevealText}"
+                                  Command="{Binding ToggleRevealCommand}"
+                                  IsVisible="{Binding IsSecret}"
+                                  HorizontalAlignment="Right" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="primary" Content="Сохранить" Command="{Binding SaveCommand}" />
+                    <Button Classes="ghost" Content="Перечитать" Command="{Binding ReloadCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+      </TabControl>
+    </Grid>
+
+    <!-- ───────── footer ───────── -->
+    <Border Grid.Row="1" Background="{DynamicResource StatusBackground}"
+            BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto" Margin="18,0">
+        <TextBlock Text="Человек проверяет и утверждает · ИИ подбирает паспорта оборудования, логику и схему · Боевой код генерируется программой" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+        <!-- MANIFEST-FOOTER-FREE: авторская строка, сайт — кликабельная ссылка. -->
+        <Button Grid.Column="1" x:Name="AuthorLinkButton" Click="OnOpenSiteClick"
+                Background="Transparent" BorderThickness="0" Padding="4,0"
+                Cursor="Hand" VerticalAlignment="Center" FontSize="12"
+                Foreground="{DynamicResource TextPrimary}"
+                Content="SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.com · Лицензия: MIT" />
+      </Grid>
+    </Border>
+  </Grid>
+  </chrome:ChromeWindow.Body>
+</chrome:ChromeWindow>

@@ -1,0 +1,103 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "logic",
+  "scope": "standard",
+  "version": "1.0.0",
+  "id": "logic.sim_thermal",
+  "name": "Имитатор теплового контура",
+  "human": {
+    "icon": "♨",
+    "problem": "Проверять цикл автоклава на кипятере долго и опасно: вода, пар, 40 минут.",
+    "how": "Модель теплового объекта: нагрев от мощности (°C/с) и остывание к комнате по Ньютону. Замыкает контур без железа.",
+    "tip": "Ставьте скорость 2–3 °C/с для ускоренного прогона; выход через mux переключает с живым NTC. Питание ТЭНа гейтите тем же sel — на столе розетка обесточена."
+  },
+  "inputs": [
+    {
+      "id": "power",
+      "type": "real"
+    },
+    {
+      "id": "fault",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "temperature",
+      "type": "real"
+    },
+    {
+      "id": "valid",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "roomC": {
+      "type": "number",
+      "default": 25,
+      "unit": "°C"
+    },
+    "heatRateCPerSec": {
+      "type": "number",
+      "default": 3,
+      "unit": "°C/с"
+    },
+    "coolTauSec": {
+      "type": "number",
+      "default": 600,
+      "unit": "с"
+    },
+    "minC": {
+      "type": "number",
+      "default": -40,
+      "unit": "°C"
+    },
+    "maxC": {
+      "type": "number",
+      "default": 200,
+      "unit": "°C"
+    }
+  },
+  "codegenKey": "logic-sim_thermal",
+  "codegen": {
+    "class": "ThermalSim",
+    "snippet": "blocks/thermal.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@roomC, @heatRateCPerSec, @coolTauSec, @minC, @maxC)",
+    "libraries": [],
+    "inputs": {
+      "power": {
+        "type": "real",
+        "method": "setPower",
+        "default": "0"
+      },
+      "fault": {
+        "type": "bool",
+        "method": "setFault",
+        "default": "false"
+      }
+    },
+    "outputs": {
+      "temperature": {
+        "type": "real",
+        "method": "temperature"
+      },
+      "valid": {
+        "type": "bool",
+        "method": "valid"
+      }
+    },
+    "state": {
+      "temperature": "real",
+      "valid": "bool"
+    },
+    "commands": {
+      "setTemp": "real",
+      "setFault": "bool",
+      "resetToRoom": "action"
+    }
+  }
+}

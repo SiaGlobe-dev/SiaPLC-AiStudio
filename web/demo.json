@@ -1,0 +1,42 @@
+{
+  "title": "Проверенные виджеты",
+  "menu": { "items": "Состояние|Настройки", "current": "0" },
+  "pages": [
+    {
+      "id": "status",
+      "title": "Состояние",
+      "rows": [
+        {
+          "layout": "row",
+          "height": "auto",
+          "items": [
+            { "path": "temperature_big" },
+            { "path": "status_lamp" }
+          ]
+        },
+        {
+          "layout": "row",
+          "height": "auto",
+          "items": [
+            { "path": "info_value", "params": { "label": "Сеть", "unit": "" } },
+            { "path": "progress_bar" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Настройки",
+      "rows": [
+        {
+          "layout": "row",
+          "height": "auto",
+          "items": [
+            { "path": "slider_control" },
+            { "path": "mode_selector" }
+          ]
+        }
+      ]
+    }
+  ]
+}

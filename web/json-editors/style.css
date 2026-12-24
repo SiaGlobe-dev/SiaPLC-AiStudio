@@ -1,0 +1,451 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio-TemplateBuilder (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Оформление — как страница «Демонстрация примеров» в студии: тёмный фон, панели #0e1626,
+   акцент #22d3ee и компактный текст (14px, таблицы 13px). */
+
+:root {
+  color-scheme: dark;
+  --bg: #070b14;
+  --panel: #0e1626;
+  --panel-2: #131f33;
+  --line: #24344d;
+  --text: #e6edf7;
+  --muted: #93a4bd;
+  --accent: #22d3ee;
+  --accent-2: #2dd4bf;
+  --warn: #f59e0b;
+  --danger: #f87171;
+  --ok: #34d399;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: radial-gradient(1200px 600px at 20% -10%, #10203a 0%, var(--bg) 60%) fixed;
+  background-color: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 "Segoe UI", "Inter", system-ui, sans-serif;
+}
+
+body { display: flex; flex-direction: column; }
+
+.content {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 16px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.content.viewer-mode { overflow: hidden; padding: 12px 26px 16px; }
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.card {
+  background: linear-gradient(180deg, var(--panel), #0b1322);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.hint { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--text); }
+
+table.t th, table.t td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(36, 52, 77, .6);
+  vertical-align: top;
+}
+
+/* Длинные пути в значениях переносятся, а заголовки колонок — нет:
+   иначе «Температура» ломается посреди слова. */
+table.t td { overflow-wrap: anywhere; }
+
+table.t th {
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+
+table.t tr:last-child td { border-bottom: none; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.sel, .inp {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0a1322;
+  color: var(--text);
+  min-height: 34px;
+}
+
+.btn {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, var(--accent), #06b6d4);
+  color: #03242c;
+  cursor: pointer;
+}
+
+.btn:hover { filter: brightness(1.07); }
+
+.btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--text); }
+
+.tinp {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0a1322;
+  color: var(--text);
+  width: 100%;
+  min-height: 30px;
+}
+
+.xbtn {
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.grow {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ghead { display: flex; gap: 8px; align-items: center; }
+.gname { max-width: 260px; }
+
+.qacts { white-space: nowrap; }
+
+.qadd {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.qadd .tinp { max-width: 300px; }
+
+/* Панель добавления шагов отделена от таблицы очереди: форма не выглядит уже добавленной строкой. */
+.qadd-block {
+  margin-top: 14px;
+  padding: 12px 12px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .02);
+}
+
+.qadd-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.qadd-block .qadd { margin-top: 0; }
+
+.btn:disabled,
+.btn[disabled] {
+  opacity: .45;
+  cursor: default;
+  filter: none;
+}
+
+.muted { color: var(--muted); font-size: 12.5px; }
+
+/* ---------- «Сценарий на пальцах» ---------- */
+
+.code {
+  background: #0a1322;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 8px 0 12px;
+  font: 11.5px/1.45 Consolas, "Cascadia Mono", "Courier New", monospace;
+  color: #cfe3ff;
+  white-space: pre;
+  overflow: auto;
+}
+
+.quote {
+  margin: 6px 0 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  background: rgba(34, 211, 238, .06);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text);
+  font-style: italic;
+}
+
+.callout {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, .08);
+  border: 1px solid rgba(245, 158, 11, .35);
+  color: #fde68a;
+  font-size: 13px;
+}
+
+.layers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.layer {
+  background: rgba(255, 255, 255, .02);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.layer-title { font-weight: 700; font-size: 14px; }
+.layer-file { margin-top: 4px; font: 12px Consolas, monospace; color: var(--accent); }
+.layer-text { margin-top: 6px; font-size: 13px; color: var(--text); }
+
+.steps { margin: 6px 0 0; padding-left: 22px; }
+.steps li { font-size: 14px; margin-bottom: 4px; }
+
+.rule-title {
+  margin: 16px 0 6px;
+  font-size: 12px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.rules { margin: 6px 0 0; padding-left: 20px; }
+.rules li { font-size: 13.5px; margin-bottom: 4px; color: var(--text); }
+
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 600; font-size: 13.5px; color: var(--text); }
+.field .unit { font-size: 12.5px; color: var(--muted); }
+
+.actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+.status { font-size: 13px; font-weight: 600; color: var(--ok); }
+
+.empty {
+  padding: 18px;
+  background: rgba(255, 255, 255, .02);
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.err {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(248, 113, 113, .12);
+  border: 1px solid rgba(248, 113, 113, .45);
+  color: #fecaca;
+  font-size: 13.5px;
+}
+
+/* Страница «Общие» */
+.intro-title { font-size: 22px !important; margin-bottom: 8px !important; }
+.intro { font-size: 14px; line-height: 1.55; color: var(--text); margin-bottom: 12px; }
+.tasks-title { font-size: 14px; font-weight: 700; color: var(--text); margin: 4px 0 6px; }
+.tasks { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.tasks li { font-size: 14px; line-height: 1.5; color: var(--text); }
+.tasks b { color: var(--accent); font-weight: 700; }
+
+.foot {
+  padding: 8px 26px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.foot a { color: var(--accent); }
+
+/* ---------- Просмотрщик: как это будет на планшете / телефоне ---------- */
+
+.viewer {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.viewer-title { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+
+.devices { display: flex; gap: 8px; }
+
+.devbtn {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.devbtn:hover { border-color: #355273; }
+.devbtn.on { background: var(--accent); border-color: transparent; color: #04222b; }
+
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 8px;
+}
+
+.device {
+  transform-origin: top center;
+  background: #05080d;
+  border: 1px solid rgba(34, 211, 238, .28);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .55);
+  flex: 0 0 auto;
+}
+
+.device.tablet { width: 1024px; height: 700px; border-radius: 26px; padding: 16px; }
+.device.phone { width: 390px; height: 844px; border-radius: 38px; padding: 12px; }
+
+.screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background: #0a1322;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+}
+
+.device.phone .screen { border-radius: 28px; }
+
+.statusbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 14px;
+  font-size: 10px;
+  color: var(--muted);
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+
+.screen-head { padding: 12px 14px 2px; flex: 0 0 auto; }
+.screen-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.screen-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.screen-body { flex: 1 1 auto; overflow: auto; padding: 8px 14px 14px; }
+
+.pgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.device.phone .pgrid { grid-template-columns: 1fr; }
+
+.pfield { display: flex; flex-direction: column; gap: 4px; }
+.plabel { font-weight: 600; font-size: 11.5px; color: var(--text); }
+
+.pfield .inp,
+.pfield select {
+  font: inherit;
+  font-size: 11.5px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0c1728;
+  color: var(--text);
+  min-height: 32px;
+}
+
+/* Стрелки числа видны всегда: так поле «как в Android» — со степперами. */
+.inp[type="number"]::-webkit-inner-spin-button,
+.inp[type="number"]::-webkit-outer-spin-button {
+  opacity: 1;
+  height: 20px;
+}
+
+.pactions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.pactions .btn { padding: 8px 14px; font-size: 11.5px; }
+
+.approval{padding:10px 14px;border-radius:10px;margin:10px 0;font-weight:600;font-size:13px}
+.approval.ok{background:rgba(52,211,153,.14);color:#34d399}
+.approval.wait{background:rgba(251,191,36,.14);color:#fbbf24}

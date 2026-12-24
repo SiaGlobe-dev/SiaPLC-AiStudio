@@ -1,0 +1,10 @@
+{
+  "id": "tab_menu",
+  "name": "Меню (вкладки)",
+  "category": "Навигация",
+  "purpose": "Горизонтальное меню/вкладки разделов панели. На узком экране прокручивается по горизонтали.",
+  "params": {},
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT"
+}

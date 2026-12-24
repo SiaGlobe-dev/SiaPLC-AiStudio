@@ -1,0 +1,95 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SiaPLC.AiStudio.App"
+             RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AppBackground" Color="#EEF2F7" />
+          <SolidColorBrush x:Key="ChromeBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="StatusBackground" Color="#F7F9FC" />
+          <SolidColorBrush x:Key="CanvasBackdrop" Color="#E7ECF4" />
+          <SolidColorBrush x:Key="SurfaceBackground" Color="#F3F6FA" />
+          <SolidColorBrush x:Key="BorderBrushSoft" Color="#DCE3EC" />
+          <SolidColorBrush x:Key="DividerBrush" Color="#E4E9F1" />
+          <SolidColorBrush x:Key="TextPrimary" Color="#000000" />
+          <SolidColorBrush x:Key="TextSecondary" Color="#000000" />
+          <SolidColorBrush x:Key="TextMuted" Color="#000000" />
+          <SolidColorBrush x:Key="ToolHover" Color="#EEF2F8" />
+          <SolidColorBrush x:Key="ToolPressed" Color="#E4EAF3" />
+          <SolidColorBrush x:Key="ToolDisabled" Color="#B4BFCE" />
+          <SolidColorBrush x:Key="ToolboxHover" Color="#EEF2F8" />
+          <SolidColorBrush x:Key="SecondaryBackground" Color="#EDF2F8" />
+          <SolidColorBrush x:Key="SecondaryHover" Color="#E1E8F2" />
+          <SolidColorBrush x:Key="DangerBackground" Color="#FDECEC" />
+          <SolidColorBrush x:Key="DangerForeground" Color="#C0392B" />
+          <SolidColorBrush x:Key="DangerHover" Color="#FADBDB" />
+          <SolidColorBrush x:Key="ChipBackground" Color="#F4F7FB" />
+          <SolidColorBrush x:Key="InputBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="InputBorder" Color="#D6DEE9" />
+          <SolidColorBrush x:Key="InputHoverBorder" Color="#C3CEDD" />
+          <SolidColorBrush x:Key="InputForeground" Color="#000000" />
+          <SolidColorBrush x:Key="CaretBrush" Color="#000000" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#0050FA" />
+          <SolidColorBrush x:Key="AccentBrush" Color="#0050FA" />
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#2F6BFF" />
+          <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="SuccessBackground" Color="#E8F7EE" />
+          <SolidColorBrush x:Key="SuccessForeground" Color="#1E7A46" />
+          <SolidColorBrush x:Key="WarningCardBackground" Color="#FFF9ED" />
+          <SolidColorBrush x:Key="WarningCardBorder" Color="#F0D6A8" />
+          <SolidColorBrush x:Key="WarningForeground" Color="#B45309" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AppBackground" Color="#12161E" />
+          <SolidColorBrush x:Key="ChromeBackground" Color="#171C26" />
+          <SolidColorBrush x:Key="StatusBackground" Color="#10141B" />
+          <SolidColorBrush x:Key="CanvasBackdrop" Color="#0E1218" />
+          <SolidColorBrush x:Key="SurfaceBackground" Color="#1B222D" />
+          <SolidColorBrush x:Key="BorderBrushSoft" Color="#242C3A" />
+          <SolidColorBrush x:Key="DividerBrush" Color="#242C3A" />
+          <SolidColorBrush x:Key="TextPrimary" Color="#DCE5F2" />
+          <SolidColorBrush x:Key="TextSecondary" Color="#C6D0DE" />
+          <SolidColorBrush x:Key="TextMuted" Color="#7C8AA0" />
+          <SolidColorBrush x:Key="ToolHover" Color="#232B38" />
+          <SolidColorBrush x:Key="ToolPressed" Color="#2C3646" />
+          <SolidColorBrush x:Key="ToolDisabled" Color="#4E5A6C" />
+          <SolidColorBrush x:Key="ToolboxHover" Color="#222A37" />
+          <SolidColorBrush x:Key="SecondaryBackground" Color="#232B38" />
+          <SolidColorBrush x:Key="SecondaryHover" Color="#2C3646" />
+          <SolidColorBrush x:Key="DangerBackground" Color="#2A1B22" />
+          <SolidColorBrush x:Key="DangerForeground" Color="#F08A8A" />
+          <SolidColorBrush x:Key="DangerHover" Color="#3A222B" />
+          <SolidColorBrush x:Key="ChipBackground" Color="#1A202B" />
+          <SolidColorBrush x:Key="InputBackground" Color="#1B222D" />
+          <SolidColorBrush x:Key="InputBorder" Color="#2A3344" />
+          <SolidColorBrush x:Key="InputHoverBorder" Color="#3A4658" />
+          <SolidColorBrush x:Key="InputForeground" Color="#DCE5F2" />
+          <SolidColorBrush x:Key="CaretBrush" Color="#EAF1FB" />
+          <SolidColorBrush x:Key="SelectionBrush" Color="#2F6BFF" />
+          <SolidColorBrush x:Key="AccentBrush" Color="#2F6BFF" />
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#3274FF" />
+          <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="SuccessBackground" Color="#12291C" />
+          <SolidColorBrush x:Key="SuccessForeground" Color="#6EE7A8" />
+          <SolidColorBrush x:Key="WarningCardBackground" Color="#2A2214" />
+          <SolidColorBrush x:Key="WarningCardBorder" Color="#5A4A22" />
+          <SolidColorBrush x:Key="WarningForeground" Color="#FBBF24" />
+        </ResourceDictionary>
+
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <!-- Роли кнопок, галочек и Slider.aged из нового стандарта FBD-Mini. -->
+    <StyleInclude Source="avares://SiaPLC-AiStudio/Views/SettingsTheme.axaml" />
+  </Application.Styles>
+
+</Application>

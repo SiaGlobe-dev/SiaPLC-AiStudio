@@ -1,0 +1,14 @@
+{
+  "id": "action_button",
+  "name": "Кнопка действия",
+  "category": "Управление",
+  "purpose": "Кнопка панели оператора (Старт/Стоп/Сброс и т.п.).",
+  "params": {
+    "label": "Старт",
+    "kind": "primary",
+    "disabled": false
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT"
+}

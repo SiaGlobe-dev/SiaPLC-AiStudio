@@ -1,0 +1,18 @@
+{
+  "id": "matrix_64x8",
+  "name": "Матрица 64×8",
+  "category": "Матрицы и табло",
+  "purpose": "Визуально показывает строку на восьми модулях MAX7219 из круглых LED-точек.",
+  "params": {
+    "title": "ЧАСЫ NTP",
+    "bind": "",
+    "text": "12:34:56"
+  },
+  "demo": {
+    "title": "ЧАСЫ NTP",
+    "text": "12:34:56"
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT"
+}

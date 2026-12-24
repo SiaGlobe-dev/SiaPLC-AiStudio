@@ -1,0 +1,68 @@
+{
+  "format": "siaplc/device-settings/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio-TemplateBuilder (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "device-settings",
+  "version": 1,
+  "name": "Автоклав",
+  "level": "A",
+  "description": "Продувка, фильтр, калибровка, импульс",
+  "devices": [
+    "autoclave"
+  ],
+  "settings": [
+    {
+      "tag": "purge",
+      "type": "select",
+      "label": "Продувка по умолчанию",
+      "unit": "",
+      "value": "meat",
+      "options": [
+        "meat",
+        "milk",
+        "veg",
+        "water"
+      ]
+    },
+    {
+      "tag": "filter",
+      "type": "number",
+      "label": "Фильтр α",
+      "unit": "",
+      "value": 0.25,
+      "min": 0.01,
+      "max": 1.0,
+      "step": 0.01
+    },
+    {
+      "tag": "calib",
+      "type": "number",
+      "label": "Калибровка",
+      "unit": "°C",
+      "value": 0,
+      "min": -10,
+      "max": 10,
+      "step": 0.5
+    },
+    {
+      "tag": "pulseOnMs",
+      "type": "number",
+      "label": "Импульс включения",
+      "unit": "мс",
+      "value": 800,
+      "min": 100,
+      "max": 10000,
+      "step": 100
+    },
+    {
+      "tag": "pulseOffMs",
+      "type": "number",
+      "label": "Пауза между импульсами",
+      "unit": "мс",
+      "value": 400,
+      "min": 100,
+      "max": 10000,
+      "step": 100
+    }
+  ],
+  "fields": []
+}

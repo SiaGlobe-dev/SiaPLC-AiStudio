@@ -1,0 +1,274 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+/* Демонстрация IR: блоки и связи. Светлая тема, крупный тёмный текст. */
+
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --text2: #334155;
+  --line: #94a3b8;
+  --line-soft: #cbd5e1;
+  --acc: #2563eb;
+  --sel: rgba(37, 99, 235, 0.30);
+}
+
+* { box-sizing: border-box; }
+::selection { background: var(--sel); }
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+/* ── шапка ── */
+.top {
+  display: flex; flex-wrap: wrap; gap: 12px 24px;
+  align-items: center; justify-content: space-between;
+  padding: 14px 22px;
+  background: var(--card);
+  border-bottom: 2px solid var(--line);
+}
+.top h1 { margin: 0; font-size: 26px; }
+.subtitle { margin: 2px 0 0; font-size: 16px; color: var(--text2); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.stat {
+  border: 2px solid var(--line); border-radius: 10px;
+  padding: 4px 12px; font-size: 16px; font-weight: 600;
+  background: var(--bg); white-space: nowrap;
+}
+.stat b { font-size: 18px; }
+
+/* ── панель инструментов ── */
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px 18px;
+  align-items: center; justify-content: space-between;
+  padding: 10px 22px;
+  background: var(--card);
+  border-bottom: 2px solid var(--line-soft);
+}
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button {
+  font: inherit; font-size: 17px; font-weight: 600;
+  color: var(--text);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--acc); background: #eff6ff; }
+button:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.tab.active { background: var(--acc); border-color: var(--acc); color: #fff; }
+.tab.active:hover { background: #1d4ed8; }
+.zoom { display: flex; align-items: center; gap: 6px; }
+.zoom button { padding: 7px 12px; }
+#zoomVal { min-width: 56px; text-align: center; font-weight: 700; font-size: 17px; }
+#flowBtn.on { background: #16a34a; border-color: #16a34a; color: #fff; }
+
+/* ── легенда ── */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 8px 18px;
+  padding: 8px 22px;
+  background: var(--card);
+  border-bottom: 2px solid var(--line-soft);
+  font-size: 15px; color: var(--text2);
+}
+.lg { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.lg .sw { width: 26px; height: 0; border-top: 4px solid var(--acc); border-radius: 2px; }
+.lg .sw.dash { border-top-style: dashed; }
+.lg .box { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); }
+
+/* ── основная область ── */
+main { flex: 1; display: flex; min-height: 0; }
+#viewport { flex: 1; overflow: auto; position: relative; padding: 18px; }
+#canvas { position: relative; transform-origin: 0 0; }
+#canvas.programs { position: static; transform: none !important; max-width: 1200px; }
+
+/* ── блоки ── */
+.block {
+  position: absolute;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-left-width: 7px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+}
+.block:hover { border-color: var(--acc); }
+.block.selected { outline: 3px solid var(--acc); outline-offset: 2px; }
+.block.dim { opacity: .28; }
+.b-head { padding: 8px 14px 4px; height: 66px; overflow: hidden; }
+.b-title { font-size: 18px; font-weight: 700; line-height: 1.2; }
+.b-sub { font-size: 15px; color: var(--text2); margin-top: 2px; }
+.b-ports { display: flex; justify-content: space-between; gap: 8px; padding: 0 10px; }
+.pcol { display: flex; flex-direction: column; width: 50%; }
+.pcol.out { align-items: flex-end; }
+.port {
+  position: relative;
+  height: 26px; line-height: 26px;
+  font-size: 15px; color: var(--text2);
+  /* Ширина строки порта — вся колонка, иначе flex сжимает её под текст
+     и имена вида heaterEnable обрезаются многоточием. */
+  width: 100%;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.port::before {
+  content: ""; position: absolute; top: 9px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--pc, var(--acc)); border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1.5px var(--pc, var(--acc));
+}
+.pcol.in .port { padding-left: 12px; }
+.pcol.in .port::before { left: -16px; }
+.pcol.out .port { padding-right: 12px; text-align: right; }
+.pcol.out .port::before { right: -16px; }
+
+/* чипы оборудования под графом логики */
+.block.chip { border-left-width: 7px; }
+.block.chip .b-head { height: auto; padding: 8px 12px; }
+.block.chip .b-sub { margin-top: 0; }
+
+/* ── провода ── */
+svg.wires { position: absolute; left: 0; top: 0; overflow: visible; }
+svg.wires path {
+  fill: none;
+  stroke-width: 2.6;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+svg.wires path:hover { stroke-width: 4.2; }
+svg.wires path.dim { opacity: .12; }
+svg.wires path.hl { stroke-width: 4.4; }
+svg.wires path.feedback { stroke-dasharray: 7 6; }
+svg.wires path.binding { stroke-dasharray: 3 6; stroke-width: 2.2; }
+svg.wires.flow path { stroke-dasharray: 10 7; animation: dashmove 1.1s linear infinite; }
+@keyframes dashmove { to { stroke-dashoffset: -17; } }
+
+/* ── панель деталей ── */
+#detail {
+  width: 380px; min-width: 320px;
+  border-left: 2px solid var(--line);
+  background: var(--card);
+  overflow: auto;
+  padding: 16px 18px 24px;
+}
+#detail h2 { margin: 0 0 6px; font-size: 22px; }
+#detail h3 { margin: 18px 0 6px; font-size: 18px; }
+#detail p { margin: 6px 0; font-size: 17px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chip-tag {
+  font-size: 15px; font-weight: 600;
+  border: 2px solid var(--line); border-radius: 8px;
+  padding: 2px 9px; background: var(--bg);
+}
+.chip-tag.color { color: #fff; border-color: transparent; }
+.kv { width: 100%; border-collapse: collapse; font-size: 16px; }
+.kv td { border: 1px solid var(--line-soft); padding: 5px 8px; vertical-align: top; }
+.kv td:first-child { font-weight: 600; color: var(--text2); white-space: nowrap; }
+.conn {
+  display: block; width: 100%; text-align: left;
+  font-size: 16px; font-weight: 500;
+  border: 2px solid var(--line-soft); border-radius: 8px;
+  padding: 6px 10px; margin: 5px 0; cursor: pointer;
+  background: var(--card);
+}
+.conn:hover { border-color: var(--acc); background: #eff6ff; }
+.conn .dir { font-weight: 700; }
+.human { border: 2px solid var(--line-soft); border-radius: 10px; padding: 8px 12px; margin: 8px 0; background: var(--bg); }
+.human p { font-size: 16px; margin: 4px 0; }
+.human b { color: var(--text); }
+.note { font-size: 16px; color: var(--text2); }
+
+/* ── вид «Программы и защиты» ── */
+.prog-section { margin: 0 0 26px; }
+.prog-section > h2 { font-size: 22px; margin: 0 0 12px; }
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.preset {
+  background: var(--card); border: 2px solid var(--line); border-radius: 12px;
+  padding: 12px 14px;
+}
+.preset h3 { margin: 0 0 6px; font-size: 19px; }
+.preset .pid { font-size: 15px; color: var(--text2); font-weight: 600; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.badge {
+  font-size: 15px; font-weight: 700;
+  border: 2px solid var(--line); border-radius: 8px; padding: 2px 9px;
+  background: var(--bg);
+}
+.badge.hot { border-color: #dc2626; color: #b91c1c; }
+.badge.demo { border-color: #d97706; color: #b45309; }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.step {
+  font-size: 15px; font-weight: 600;
+  background: #eff6ff; border: 2px solid var(--acc); color: #1e3a8a;
+  border-radius: 8px; padding: 3px 9px;
+}
+.step-arrow { font-size: 17px; color: var(--text2); font-weight: 700; }
+.safety-list { display: flex; flex-direction: column; gap: 8px; }
+.safety-item {
+  background: var(--card); border: 2px solid #dc2626; border-left-width: 7px;
+  border-radius: 10px; padding: 8px 12px; font-size: 17px;
+}
+.safety-item .sid { font-weight: 700; color: #b91c1c; margin-right: 8px; }
+.safety-item .impl { display: block; font-size: 15px; color: var(--text2); margin-top: 2px; }
+.lcd {
+  font-family: Consolas, monospace; font-size: 19px; font-weight: 700;
+  background: #14532d; color: #dcfce7;
+  border: 2px solid var(--line); border-radius: 10px;
+  padding: 10px 14px; display: inline-block; white-space: pre;
+}
+.web-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.web-page { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.web-page h4 { margin: 0 0 6px; font-size: 18px; }
+.field-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.field-chip { font-size: 14px; border: 1.5px solid var(--line-soft); border-radius: 6px; padding: 1px 7px; color: var(--text2); }
+
+/* ── подвал ── */
+.foot {
+  padding: 9px 22px;
+  background: var(--card);
+  border-top: 2px solid var(--line);
+  font-size: 15px; color: var(--text2);
+}
+.foot a { color: var(--acc); font-weight: 700; text-decoration: underline; }
+
+@media (max-width: 1100px) {
+  main { flex-direction: column; }
+  #detail { width: auto; min-width: 0; border-left: none; border-top: 2px solid var(--line); max-height: 40vh; }
+}
+
+/* По умолчанию — обычная стрелка; «рука» появляется только при перетаскивании. */
+#viewport { cursor: default; }
+#viewport.panning, #viewport.panning * { cursor: grabbing !important; }
+.block { cursor: move; }
+
+/* Просмотр экспорта убран: окно перекрывало студию. Файл сохраняется в exports. */
+#exportToast{position:fixed;right:18px;bottom:18px;z-index:9999;background:#0b1220;color:#e6edf7;padding:10px 16px;border-radius:10px;font:700 13px/1.4 'Segoe UI',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none;display:flex;gap:12px;align-items:center}
+#exportToast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+#exportToast .toast-open{color:#67e8f9;text-decoration:none;border-bottom:1px dashed #67e8f9}
+#exportToast .toast-open:hover{color:#a5f3fc}
+
+/* Светлая палитра для снимка «как на форме»: тот же HTML-рендер, но на белом.
+   Класс вешается на body только на время captureScreenshot. */
+body.export-light{background:#fff}
+body.export-light #viewport{background:#fff}
+body.export-light .block{box-shadow:none}
+body.export-light .legend,body.export-light .toolbar,body.export-light .top{background:#fff}
+
+/* На время снимка убираем всё, кроме самого холста: шапку, тулбар, легенду,
+   правую панель и подвал, и раскрываем прокрутку, чтобы вошёл весь граф. */
+body.export-capture .top,
+body.export-capture .toolbar,
+body.export-capture .legend,
+body.export-capture aside,
+body.export-capture footer{display:none!important}
+body.export-capture #viewport{overflow:visible;padding:0;flex:none;height:auto}
+body.export-capture #canvas{transform:none!important}

@@ -1,0 +1,50 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "hmi",
+  "scope": "standard",
+  "id": "hmi.web_slider",
+  "version": "1.0.0",
+  "name": "Веб-слайдер",
+  "human": {
+    "icon": "🎚",
+    "problem": "Нужно числовое значение из веб-панели.",
+    "how": "Number WebControl с NVS.",
+    "tip": "Действие webslider_setNumber."
+  },
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "number",
+      "type": "real"
+    }
+  ],
+  "parameters": {
+    "key": {
+      "type": "string",
+      "default": "web_slider"
+    }
+  },
+  "codegenKey": "hmi-web_slider",
+  "codegen": {
+    "class": "WebControl",
+    "snippet": "blocks/web_control.cpp.tpl",
+    "init": "begin",
+    "update": "update",
+    "constructor": "(@key)",
+    "libraries": [],
+    "outputs": {
+      "number": {
+        "type": "real",
+        "method": "number"
+      }
+    },
+    "state": {
+      "number": "real"
+    },
+    "commands": {
+      "setNumber": "real"
+    }
+  }
+}

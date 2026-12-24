@@ -1,0 +1,62 @@
+{
+  "format": "siaplc/passport/1",
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "kind": "logic",
+  "category": "web",
+  "scope": "standard",
+  "id": "web.dashboard",
+  "version": "1.0.0",
+  "name": "Веб-интерфейс",
+  "human": {
+    "icon": "🖥",
+    "problem": "Человеку нужна простая страница с кнопками, а не UART-терминал.",
+    "how": "Собирает HMI-панель и отдаёт её по WiFi; кнопки уходят командами на плату.",
+    "tip": "Проверяйте на телефоне до установки; страницу не кэшируйте (meta sia-build)."
+  },
+  "inputs": [
+    {
+      "id": "temperature",
+      "type": "real"
+    },
+    {
+      "id": "progress",
+      "type": "real"
+    },
+    {
+      "id": "remaining",
+      "type": "integer"
+    },
+    {
+      "id": "heating",
+      "type": "bool"
+    },
+    {
+      "id": "fault",
+      "type": "bool"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "start",
+      "type": "bool"
+    },
+    {
+      "id": "reset",
+      "type": "bool"
+    },
+    {
+      "id": "save",
+      "type": "bool"
+    }
+  ],
+  "parameters": {
+    "auth": {
+      "type": "enum",
+      "options": [
+        "basic"
+      ],
+      "default": "basic"
+    }
+  },
+  "codegenKey": "web-dashboard"
+}

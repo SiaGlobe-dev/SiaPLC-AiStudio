@@ -1,0 +1,13 @@
+{
+  "license": "MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru",
+  "id": "bench_panel",
+  "name": "Стенд",
+  "category": "Отладка",
+  "purpose": "Стендовый режим: виртуальные датчики, имитация обрыва и сброс защит. Универсален для любого устройства: если виртуальных датчиков нет, показывает заглушку и не мешает работе.",
+  "how": "Данные — из /api/state → bench.enabled и bench.sensors. Без датчиков переключатель и защиты скрыты, остаётся пояснение, что стенд для этого устройства не используется.",
+  "params": {
+    "title": "Стенд"
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru"
+}

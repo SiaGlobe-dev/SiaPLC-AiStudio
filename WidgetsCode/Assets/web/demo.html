@@ -1,0 +1,920 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Демонстрация виджетов</title>
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--bg, #070b14);
+      color: var(--text, #e6eefc);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    .app { max-width: 1320px; margin: 0 auto; padding: 20px 22px 26px; }
+    body.embed .app { max-width: none; padding: 14px 16px 16px; }
+    body.embed .head, body.embed .foot { display: none; }
+    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .eyebrow { font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; color: #93a5c4; text-transform: uppercase; }
+    h1 { margin: 3px 0 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+    .sub { margin-top: 4px; font-size: 11px; color: #93a5c4; }
+    .actions { display: flex; align-items: center; gap: 10px; }
+    .badge { padding: 6px 10px; border: 1px solid #22314d; border-radius: 8px; background: #101a2b; color: #8fa3c8; font-size: 10px; }
+    .live-note { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: #8fa3c8; }
+    .live-note.ok { color: #34d399; }
+    .live-note.bad { color: #ff7b7b; }
+    button { padding: 8px 13px; border: 1px solid #35527d; border-radius: 8px; background: #17243a; color: #dbe8ff; font-size: 12px; cursor: pointer; }
+    button:hover { border-color: #38bdf8; }
+    /* Переключатель темы виджетов: та же тема уходит кадрам сообщением sia-theme. */
+    .theme-switch { display: flex; gap: 2px; padding: 2px; border: 1px solid #22314d; border-radius: 9px; background: #0e1728; }
+    .theme-switch button { padding: 5px 10px; border: 0; border-radius: 7px; background: transparent; color: #93a5c4; font-size: 11.5px; }
+    .theme-switch button:hover { color: #dbe8ff; }
+    .theme-switch button.on { background: #1d4ed8; color: #ffffff; }
+    .board { padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); }
+    .scene { display: flex; flex-direction: column; gap: 16px; }
+    .menu-bar { gap: 10px; }
+    .menu-bar:empty { display: none; }
+    .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+    .split.one { grid-template-columns: minmax(0, 1fr); }
+    .column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .side-board[hidden] { display: none; }
+    @media (max-width: 980px) { .split { grid-template-columns: minmax(0, 1fr); } }
+    .slots { display: grid; gap: 18px; align-items: start; height: var(--stage-height, auto); }
+    .slots.auto { height: auto; align-items: center; }
+    .slots.row { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .slots.column { grid-template-columns: minmax(0, 1fr); }
+    .slots.grid { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+    /* Кадры не обрезаем и не скругляем: виджет сам рисует карточку со скруглением,
+       а обрезка iframe через border-radius давала белую полосу по углам. */
+    .slot { display: flex; align-items: center; justify-content: center; min-width: 0; height: 100%; }
+    .slots.auto .slot { height: auto; }
+    /* Сцена v2: блоки по клеткам. Планшет — 12 колонок, телефон — 6. */
+    .block-grid {
+      display: grid; gap: 12px; grid-auto-rows: 37px; align-items: stretch;
+      grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr));
+    }
+    .block-slot { position: relative; min-width: 0; min-height: 0; }
+    .block-slot iframe { width: 100%; height: 100%; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+    .slots.auto iframe { height: 180px; }
+    .empty { padding: 40px 20px; text-align: center; color: #8fa3c8; font-size: 13px; }
+    .foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: #6f86aa; font-size: 10px; }
+    /* Телефон: одна колонка на всю ширину — плитки не сжимаются в кашу.
+       Идёт последним: иначе .slots.row ниже по таблице перебивает. */
+    @media (max-width: 700px) {
+      .slots.grid, .slots.row {
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-flow: row;
+        grid-auto-columns: auto;
+      }
+      .slots.auto { align-items: stretch; }
+      .app { padding: 12px 12px 16px; }
+    }
+    /* Тема сцены: чёрная — чистый чёрный фон, светлая — светлая страница и белая плата. */
+    html[data-theme="black"] body { background: #000000; }
+    html[data-theme="black"] .board { background: #0a0a0a; border-color: #1f1f1f; }
+    html[data-theme="black"] .block-slot, html[data-theme="black"] .slot { background: #0a0a0a; }
+    html[data-theme="light"] body {
+      background: #eef2f7;
+      color: #0f172a;
+    }
+    html[data-theme="light"] .board {
+      background: #ffffff;
+      border-color: #d8e0ec;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.10);
+    }
+    html[data-theme="light"] .badge { background: #ffffff; border-color: #d8e0ec; color: #475569; }
+    html[data-theme="light"] .sub,
+    html[data-theme="light"] .eyebrow,
+    html[data-theme="light"] .live-note,
+    html[data-theme="light"] .foot { color: #64748b; }
+    html[data-theme="light"] button { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+    html[data-theme="light"] button:hover { border-color: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="head">
+      <div>
+        <div class="eyebrow">ДЕМОНСТРАЦИЯ</div>
+        <h1 id="title">Сцена</h1>
+        <div class="sub" id="note">Сцена: web/demo.json</div>
+      </div>
+      <div class="actions">
+        <div class="theme-switch" id="themeSwitch" title="Тема виджетов">
+          <button type="button" data-theme="dark">Тёмная</button>
+          <button type="button" data-theme="black">Чёрная</button>
+          <button type="button" data-theme="light">Светлая</button>
+        </div>
+        <span class="badge">БЕЗ СБОРКИ</span>
+        <span id="live-note" class="live-note"></span>
+        <button type="button" id="to-panel">В панель</button>
+        <button type="button" id="reload">Обновить</button>
+      </div>
+    </div>
+    <div class="scene menu-bar" id="menu-bar"></div>
+    <div class="split">
+      <section class="board">
+        <div class="scene" id="stage"></div>
+      </section>
+      <div class="column" id="side"></div>
+    </div>
+    <div class="foot">
+      <span>Порядок и размеры задаёт web/demo.json</span>
+      <span id="count"></span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var lastRaw = "";
+      var stage = document.getElementById("stage");
+      var side = document.getElementById("side");
+      var menuBar = document.getElementById("menu-bar");
+      var title = document.getElementById("title");
+      var note = document.getElementById("note");
+      var count = document.getElementById("count");
+      var pageQuery = new URLSearchParams(window.location.search || "");
+      var panelId = pageQuery.get("panel") || "";
+      if (pageQuery.get("embed") === "1") { document.body.classList.add("embed"); }
+      var activePage = 0;
+      var sceneData = null;
+      var menuFrame = null;
+      var lastCols = 0;
+
+      var FILL_CSS =
+        "html,body{height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important;scrollbar-width:none!important}" +
+        "::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}" +
+        "body{box-sizing:border-box!important;margin:0!important;padding:0!important;display:flex!important;" +
+        "align-items:stretch!important;justify-content:center!important}" +
+        "body>*{height:100%!important;width:100%!important;max-width:100%!important;" +
+        "box-sizing:border-box!important}";
+
+      var AUTO_CSS =
+        "html,body{margin:0!important;min-height:0!important;overflow:hidden!important;scrollbar-width:none!important}" +
+        "::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}" +
+        "body{display:flex!important;align-items:center!important;justify-content:center!important}" +
+        "body>*{width:100%!important;max-width:100%!important;height:auto!important;" +
+        "box-sizing:border-box!important}";
+
+      var FIXED_CSS =
+        "html,body{height:100%!important;min-height:0!important;margin:0!important;overflow:hidden!important;scrollbar-width:none!important}" +
+        "::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}" +
+        "body{display:flex!important;align-items:stretch!important;justify-content:center!important}" +
+        "body>*{height:100%!important;width:100%!important;max-width:100%!important;" +
+        "min-height:0!important;box-sizing:border-box!important}";
+
+      // ---------- тема виджетов (кнопки в шапке) ----------
+      var THEME_KEY = "sia-theme";
+      var themeSwitch = document.getElementById("themeSwitch");
+
+      function applyTheme(theme, remember) {
+        theme = (theme === "black" || theme === "light") ? theme : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+        if (themeSwitch) {
+          var buttons = themeSwitch.querySelectorAll("button[data-theme]");
+          for (var i = 0; i < buttons.length; i++) {
+            buttons[i].classList.toggle("on", buttons[i].dataset.theme === theme);
+          }
+        }
+        if (remember) {
+          try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* без хранилища */ }
+        }
+        var frames = document.querySelectorAll("iframe");
+        for (var j = 0; j < frames.length; j++) {
+          try {
+            frames[j].contentWindow.postMessage({ source: "sia-theme", theme: theme }, "*");
+          } catch (e) {
+            // кадр ещё грузится — тему возьмёт из localStorage при загрузке
+          }
+        }
+      }
+
+      function initTheme() {
+        var stored = null;
+        try { stored = localStorage.getItem(THEME_KEY); } catch (e) { stored = null; }
+        applyTheme(stored || "dark", false);
+
+        if (themeSwitch) {
+          themeSwitch.addEventListener("click", function (event) {
+            var button = event.target.closest ? event.target.closest("button[data-theme]") : null;
+            if (button) { applyTheme(button.dataset.theme, true); }
+          });
+        }
+
+        window.addEventListener("storage", function (event) {
+          if (event && event.key === THEME_KEY && event.newValue) {
+            applyTheme(event.newValue, false);
+          }
+        });
+      }
+
+      initTheme();
+
+      function toInt(value, fallback, min, max) {
+        var number = Math.floor(Number(value));
+        if (!isFinite(number)) { number = fallback; }
+        return Math.max(min, Math.min(max, number));
+      }
+
+      function fitFrame(frame) {
+        try {
+          var doc = frame.contentDocument;
+          if (!doc || !doc.head) { return; }
+          var auto = frame.getAttribute("data-auto") === "1";
+          var stretch = frame.getAttribute("data-stretch") === "1";
+          var style = doc.getElementById("demo-fit");
+          if (!style) {
+            style = doc.createElement("style");
+            style.id = "demo-fit";
+            doc.head.appendChild(style);
+          }
+          style.textContent = stretch ? FILL_CSS : (auto ? AUTO_CSS : FIXED_CSS);
+
+          if (auto && !stretch) { sizeFrame(frame); }
+        } catch (e) {
+          // чужой origin — оставляем как есть
+        }
+      }
+
+      // Кадры в «Интерфейсе» строго прямоугольные: border-radius на <iframe> не вешаем.
+      // Скругление рисует карточка внутри виджета, а фон под ней — страница виджета.
+
+      // Узкий экран (телефон) — виджет не прокручиваем, а ужимаем: прокрутка внутри
+      // плитки выглядит как поломка. Считаем, насколько содержимое шире кадра, и
+      // ставим zoom меньше единицы.
+      function shrinkFrame(frame) {
+        try {
+          var doc = frame.contentDocument;
+          if (!doc || !doc.body || !doc.documentElement) { return; }
+          var root = doc.getElementById("wb") || doc.body;
+          var de = doc.documentElement;
+          var avail = de.clientWidth || frame.clientWidth || 0;
+          if (avail <= 0) { return; }
+
+          root.style.zoom = "";
+          var need = Math.max(de.scrollWidth || 0, root.scrollWidth || 0,
+            Math.ceil(root.getBoundingClientRect().width));
+          if (need > avail + 1) {
+            var zoom = Math.max(0.45, avail / need);
+            root.style.zoom = String(Math.round(zoom * 1000) / 1000);
+          }
+        } catch (e) {
+          // кадр ещё не готов
+        }
+      }
+
+      function fitAllFrames() {
+        var frames = document.querySelectorAll("iframe");
+        for (var i = 0; i < frames.length; i++) {
+          shrinkFrame(frames[i]);
+        }
+      }
+
+      function sizeFrame(frame) {
+        try {
+          var doc = frame.contentDocument;
+          if (!doc || !doc.body) { return 0; }
+          var root = doc.getElementById("wb") || doc.body;
+          var height = Math.ceil(root.getBoundingClientRect().height);
+          if (height > 0) {
+            frame.style.height = height + "px";
+          }
+          return height;
+        } catch (e) {
+          // кадр ещё не готов — попробуем на следующем тике
+          return 0;
+        }
+      }
+
+      function naturalHeight(frame) {
+        try {
+          var doc = frame.contentDocument;
+          if (!doc || !doc.head) { return 0; }
+          var style = doc.getElementById("demo-fit");
+          if (!style) { return 0; }
+
+          var previous = style.textContent;
+          style.textContent = AUTO_CSS;
+          var root = doc.getElementById("wb") || doc.body;
+          var height = Math.ceil(root.getBoundingClientRect().height);
+          style.textContent = previous;
+          return height;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function measureFrames() {
+        var isAuto = document.querySelectorAll(".slots.auto");
+        for (var g = 0; g < isAuto.length; g++) {
+          var group = isAuto[g];
+          var frames = group.querySelectorAll("iframe");
+          var tallest = 0;
+
+          for (var i = 0; i < frames.length; i++) {
+            var frame = frames[i];
+            if (frame.getAttribute("data-stretch") === "1") { continue; }
+            shrinkFrame(frame);
+            var card = sizeFrame(frame);
+            if (card > tallest) { tallest = card; }
+          }
+
+          if (tallest <= 0) {
+            for (var k = 0; k < frames.length; k++) {
+              var lone = frames[k];
+              if (lone.getAttribute("data-stretch") !== "1") { continue; }
+              var own = naturalHeight(lone);
+              if (own > 0) {
+                lone.style.height = own + "px";
+              }
+            }
+            continue;
+          }
+
+          for (var j = 0; j < frames.length; j++) {
+            var stretchFrame = frames[j];
+            if (stretchFrame.getAttribute("data-stretch") !== "1") { continue; }
+            stretchFrame.style.height = tallest + "px";
+          }
+        }
+      }
+
+      function liveNumber(value, decimals) {
+        var number = Number(value);
+        if (isNaN(number)) {
+          return value == null ? "" : String(value);
+        }
+        return number.toFixed(decimals == null ? 0 : decimals).replace(".", ",");
+      }
+
+      function liveDuration(value) {
+        var seconds = Math.max(0, Math.round(Number(value) || 0));
+        var minutes = Math.floor(seconds / 60);
+        var rest = seconds % 60;
+        var hours = Math.floor(minutes / 60);
+        if (hours > 0) {
+          return hours + ":" + (minutes % 60 < 10 ? "0" : "") + (minutes % 60) +
+            ":" + (rest < 10 ? "0" : "") + rest;
+        }
+        return (minutes < 10 ? "0" : "") + minutes + ":" + (rest < 10 ? "0" : "") + rest;
+      }
+
+      function liveRows(values) {
+        return [
+          { label: "Температура", value: liveNumber(values.temperature, 1) + " °C",
+            norm: "по уставке", status: values.temperatureStatus || "—", tone: values.temperatureTone || "muted" },
+          { label: "Цель программы", value: liveNumber(values.target, 0) + " °C",
+            norm: "по программе", status: "—", tone: "muted" },
+          { label: "Этап", value: values.stageText || "—",
+            norm: "IDLE → DONE", status: values.stageStatus || "—", tone: values.stageTone || "muted" },
+          { label: "Нагрев", value: values.heating ? "включён" : "выключен",
+            norm: "по гистерезису", status: values.heatingStatus || "—", tone: values.heatingTone || "muted" },
+          { label: "Реле", value: values.relay ? "вкл" : "выкл",
+            norm: "импульсный выход", status: values.relayStatus || "—", tone: values.relayTone || "muted" },
+          { label: "Датчик NTC", value: values.sensorText || "—",
+            norm: "исправен", status: values.sensorStatus || "—", tone: values.sensorTone || "muted" },
+          { label: "WiFi", value: values.wifiText || "—",
+            norm: "STA или AP", status: values.wifiStatus || "—", tone: values.wifiTone || "muted" },
+          { label: "Защита", value: values.safetyText || "—",
+            norm: "≤ 140 °C", status: values.safetyStatus || "—", tone: values.safetyTone || "muted" }
+        ];
+      }
+
+      function liveLog(entries) {
+        if (!Array.isArray(entries)) { return []; }
+        return entries.slice(0, 6).map(function (entry) {
+          return { time: entry.time, level: entry.level, text: entry.text };
+        });
+      }
+
+      function liveValuesFor(item, values, log, settings, bench) {
+        var path = String(item && item.path || "");
+        var params = (item && item.params) || {};
+        var label = String(params.label || "");
+
+        if (path.indexOf("Температура (крупная)") >= 0) {
+          return { value: values.temperature };
+        }
+        if (path.indexOf("Текст (плашка)") >= 0) {
+          return { text: values.stageText || values.stageStatus || "" };
+        }
+        if (path.indexOf("Цель (значение)") >= 0) {
+          if (label === "Цель") { return { value: values.target }; }
+          if (label === "Осталось") { return { value: liveDuration(values.remaining), unit: "" }; }
+          if (label === "Нагрев") { return { value: values.heating ? "вкл" : "выкл", unit: "" }; }
+          return null;
+        }
+        if (path.indexOf("Программа (прогресс)") >= 0) {
+          return { label: values.programLabel, value: values.progress };
+        }
+        if (path.indexOf("Строка состояния") >= 0) {
+          return { text: values.hint, tone: values.fault ? "bad" : "auto" };
+        }
+        if (path.indexOf("Этапы процесса") >= 0) {
+          return { current: values.stage, fault: values.fault === true };
+        }
+        if (path.indexOf("Кнопка (действие)") >= 0) {
+          var action = String(params.action || "");
+          var disabled = action === "start" ? values.canStart === false
+            : action === "stop" ? values.canStop === false
+            : action === "reset" ? values.canReset === false
+            : false;
+          return { disabled: disabled };
+        }
+        if (path.indexOf("Программы (пресеты)") >= 0) {
+          return { active: values.activePreset };
+        }
+        if (path.indexOf("Настройки (поля)") >= 0) {
+          return { settings: settings || {} };
+        }
+        if (path.indexOf("WiFi (состояние)") >= 0) {
+          var ssid = settings && settings["wifi.staSsid"] ? settings["wifi.staSsid"] : "—";
+          var ms = settings ? Number(settings["wifi.fallbackMs"]) : NaN;
+          var fallback = !isNaN(ms) && ms >= 1000 ? Math.round(ms / 1000) + " с"
+            : !isNaN(ms) ? ms + " мс" : "—";
+          return {
+            mode: values.staConnected ? "STA" : (values.apActive ? "AP" : "—"),
+            ssid: ssid,
+            ip: values.ip || "—",
+            rssi: values.rssi != null ? values.rssi + " dBm" : "—",
+            fallback: fallback
+          };
+        }
+        if (path.indexOf("Стенд (стендовый режим)") >= 0) {
+          var sensor = bench && Array.isArray(bench.sensors) ? bench.sensors[0] : null;
+          return {
+            enabled: !!(bench && bench.enabled),
+            fault: !!(sensor && sensor.fault),
+            value: sensor && sensor.value != null ? sensor.value : 25
+          };
+        }
+        if (path.indexOf("Параметры (таблица)") >= 0) {
+          return { rows: liveRows(values) };
+        }
+        if (path.indexOf("Журнал (события)") >= 0) {
+          return { entries: liveLog(log) };
+        }
+
+        return null;
+      }
+
+      function postLive(frame, values) {
+        try {
+          frame.contentWindow.postMessage({
+            source: "sia-scene",
+            type: "values",
+            values: values
+          }, "*");
+        } catch (error) {
+          // кадр мог перезагрузиться — отправим на следующем тике
+        }
+      }
+
+      function sendPendingLive(frame) {
+        if (!frame.__liveJson) { return; }
+        try {
+          postLive(frame, JSON.parse(frame.__liveJson));
+        } catch (error) {
+          // нечего отправлять
+        }
+      }
+
+      function applyLive(values, log, settings, bench) {
+        var frames = document.querySelectorAll("#stage iframe, #side iframe, #menu-bar iframe");
+        for (var i = 0; i < frames.length; i++) {
+          var frame = frames[i];
+          var item = frame.__sceneItem;
+          if (!item) { continue; }
+
+          var live = liveValuesFor(item, values, log, settings, bench);
+          if (!live) { continue; }
+
+          var json = JSON.stringify(live);
+          if (frame.__liveJson === json) { continue; }
+          frame.__liveJson = json;
+          postLive(frame, live);
+        }
+      }
+
+      function refreshLive() {
+        fetch("/hmi/api/state?ts=" + Date.now(), { cache: "no-store" })
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .then(function (state) {
+            if (!state || !state.values) { return; }
+            applyLive(state.values, state.log, state.settings, state.bench);
+          })
+          .catch(function () {
+            // HMI-сервер может быть выключен — панель остаётся на данных сцены
+          });
+      }
+
+      var liveNoteTimer = null;
+
+      function showLiveNote(text, tone) {
+        var node = document.getElementById("live-note");
+        if (!node) { return; }
+
+        node.textContent = text || "";
+        node.className = "live-note " + (tone || "");
+
+        if (liveNoteTimer) { clearTimeout(liveNoteTimer); }
+        liveNoteTimer = setTimeout(function () { node.textContent = ""; }, 2600);
+      }
+
+      function sendCommand(action) {
+        if (!action) { return; }
+
+        fetch("/hmi/api/command", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: action })
+        })
+          .then(function (response) { return response.json(); })
+          .then(function (result) {
+            var text = result && result.message ? result.message : "Команда: " + action;
+            showLiveNote(text, result && result.ok === false ? "bad" : "ok");
+            refreshLive();
+            setTimeout(refreshLive, 500);
+          })
+          .catch(function (error) {
+            showLiveNote("Команда не ушла: " + (error.message || error), "bad");
+          });
+      }
+
+      function sendSettings(values) {
+        if (!values) { return; }
+
+        fetch("/hmi/api/command", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "settings.save", values: values })
+        })
+          .then(function (response) { return response.json(); })
+          .then(function (result) {
+            showLiveNote(result && result.message ? result.message : "Настройки сохранены",
+              result && result.ok === false ? "bad" : "ok");
+            refreshLive();
+            setTimeout(refreshLive, 500);
+          })
+          .catch(function (error) {
+            showLiveNote("Настройки не ушли: " + (error.message || error), "bad");
+          });
+      }
+
+      function sendBench(message) {
+        var body = { action: "bench." + (message.action || "") };
+
+        if (message.action === "set") {
+          body.enabled = message.enabled === true;
+        } else if (message.action === "temperature") {
+          body.sensor = message.sensor || "ntc1";
+          body.value = message.value;
+        } else if (message.action === "fault") {
+          body.sensor = message.sensor || "ntc1";
+          body.enabled = message.enabled === true;
+        } else {
+          return;
+        }
+
+        fetch("/hmi/api/command", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        })
+          .then(function (response) { return response.json(); })
+          .then(function (result) {
+            showLiveNote(result && result.message ? result.message : "Стенд: " + message.action,
+              result && result.ok === false ? "bad" : "ok");
+            refreshLive();
+            setTimeout(refreshLive, 400);
+          })
+          .catch(function (error) {
+            showLiveNote("Стенд не ответил: " + (error.message || error), "bad");
+          });
+      }
+
+      window.addEventListener("message", function (event) {
+        var message = event.data;
+        if (!message || message.source !== "sia-widget") { return; }
+
+        if (message.type === "action") {
+          sendCommand(message.action);
+          return;
+        }
+
+        if (message.type === "settings") {
+          sendSettings(message.values);
+          return;
+        }
+
+        if (message.type === "bench") {
+          sendBench(message);
+          return;
+        }
+
+        if (message.type === "menu") {
+          var index = Number(message.index);
+          if (sceneData && Array.isArray(sceneData.pages) && isFinite(index)) {
+            activePage = Math.max(0, Math.min(sceneData.pages.length - 1, index));
+            render(sceneData);
+            measureFrames();
+            setTimeout(measureFrames, 400);
+            showLiveNote("Экран: " + message.item, "");
+          } else {
+            showLiveNote("Экран: " + message.item, "");
+          }
+          return;
+        }
+
+        if (message.type === "program") {
+          showLiveNote("Программа: " + message.name, "");
+        }
+      });
+
+      function widgetUrl(item) {
+        var path = String(item && item.path || "").split("/").map(encodeURIComponent).join("/");
+        var url = "/kits/" + path + "/widget.html";
+        var params = new URLSearchParams(item && item.params || {});
+        var query = params.toString();
+        return query ? url + "?" + query : url;
+      }
+
+      function renderGroup(group, scene) {
+        var auto = group.height === "auto" || group.height == null;
+        var grid = document.createElement("div");
+        grid.className = "slots " + (group.layout || "row") + (auto ? " auto" : "");
+        if (!auto) {
+          grid.style.setProperty("--stage-height",
+            toInt(group.height || scene.height || 380, 380, 40, 4000) + "px");
+        }
+        grid.style.setProperty("--cols",
+          toInt(group.columns || scene.columns || 2, 2, 1, 12));
+
+        var items = Array.isArray(group.items) ? group.items : [];
+        if (!items.length) {
+          grid.style.setProperty("--stage-height", "180px");
+          grid.innerHTML = '<div class="empty">В сцене пока нет виджетов</div>';
+          return grid;
+        }
+
+        items.forEach(function (item) {
+          var slot = document.createElement("div");
+          slot.className = "slot";
+          if (item.width) {
+            slot.style.width = String(item.width);
+            slot.style.justifySelf = "start";
+          }
+          if (item.maxWidth) {
+            slot.style.maxWidth = String(item.maxWidth);
+          }
+
+          var frame = document.createElement("iframe");
+          frame.loading = "eager";
+          frame.setAttribute("allowtransparency", "true");
+          frame.setAttribute("data-auto", auto ? "1" : "0");
+          frame.setAttribute("data-stretch", item.stretch === true ? "1" : "0");
+          frame.__sceneItem = item;
+          frame.src = widgetUrl(item);
+          frame.addEventListener("load", function () {
+            fitFrame(frame);
+            sendPendingLive(frame);
+          });
+          slot.appendChild(frame);
+          grid.appendChild(slot);
+        });
+
+        return grid;
+      }
+
+      // Сцена v2: блок занимает клетки. Ширина хранится в клетках телефона (1–6),
+      // на планшете удваивается — 12/6 = 2, поэтому раскладки совпадают без пересчёта.
+      function sceneCols() {
+        var width = stage.clientWidth || window.innerWidth || 0;
+        return width > 0 && width < 620 ? 6 : 12;
+      }
+
+      function renderBlocks(page) {
+        var cols = sceneCols();
+        var grid = document.createElement("div");
+        grid.className = "block-grid";
+        grid.style.setProperty("--cols", String(cols));
+
+        var blocks = Array.isArray(page.blocks) ? page.blocks : [];
+        if (!blocks.length) {
+          grid.style.setProperty("--cols", "1");
+          grid.style.gridAutoRows = "180px";
+          grid.innerHTML = '<div class="empty">В сцене пока нет виджетов</div>';
+          return grid;
+        }
+
+        blocks.forEach(function (block) {
+          var item = {
+            path: block.path,
+            params: block.params || {},
+            bindings: block.bindings || {},
+            stretch: true
+          };
+
+          var slot = document.createElement("div");
+          slot.className = "block-slot";
+          var span = cols === 12 ? Math.min(12, Number(block.tw) || (Number(block.w) || 6) * 2) : Math.min(6, Number(block.w) || 6);
+          slot.style.gridColumn = "span " + span;
+          slot.style.gridRow = "span " + Math.max(1, Math.min(24, Number(block.h) || 2));
+
+          var frame = document.createElement("iframe");
+          frame.loading = "eager";
+          frame.setAttribute("allowtransparency", "true");
+          frame.setAttribute("data-auto", "0");
+          frame.setAttribute("data-stretch", "1");
+          frame.__sceneItem = item;
+          frame.src = widgetUrl(item);
+          frame.addEventListener("load", function () {
+            fitFrame(frame);
+            sendPendingLive(frame);
+          });
+          slot.appendChild(frame);
+          grid.appendChild(slot);
+        });
+
+        grid.__isBlocks = true;
+        return grid;
+      }
+
+      function renderMenu(menu, scene) {
+        menuBar.innerHTML = "";
+        menuBar.className = "scene menu-bar";
+        menuFrame = null;
+        if (!menu || !menu.items) { return; }
+
+        var row = {
+          layout: "row",
+          height: "auto",
+          items: [{
+            path: "Управление/Меню",
+            params: { items: menu.items, current: String(activePage) }
+          }]
+        };
+
+        menuBar.appendChild(renderGroup(row, scene || {}));
+        menuFrame = menuBar.querySelector("iframe");
+      }
+
+      function renderPage(page, scene) {
+        stage.innerHTML = "";
+        stage.removeAttribute("style");
+        stage.className = "scene";
+        side.innerHTML = "";
+        side.hidden = false;
+        lastCols = sceneCols();
+
+        if (page && Array.isArray(page.blocks)) {
+          side.hidden = true;
+          setSingleColumn(true);
+          stage.appendChild(renderBlocks(page));
+          count.textContent = page.blocks.length + " виджетов";
+          return;
+        }
+
+        setSingleColumn(false);
+
+        var rows = Array.isArray(page && page.rows) ? page.rows : [];
+        var total = 0;
+
+        rows.forEach(function (row) {
+          total += Array.isArray(row.items) ? row.items.length : 0;
+
+          if (row.side === "right") {
+            var host = document.createElement("div");
+            host.className = "scene";
+            side.appendChild(host);
+            host.appendChild(renderGroup(row, scene));
+            return;
+          }
+
+          stage.appendChild(renderGroup(row, scene));
+        });
+
+        side.hidden = side.children.length === 0;
+        setSingleColumn(side.hidden);
+        count.textContent = total + " виджетов";
+      }
+
+      function setSingleColumn(one) {
+        var split = document.querySelector(".split");
+        if (split) { split.classList.toggle("one", !!one); }
+      }
+
+      function render(scene) {
+        sceneData = scene;
+        title.textContent = scene.title || "Демонстрация";
+
+        if (Array.isArray(scene.pages)) {
+          if (activePage < 0 || activePage >= scene.pages.length) { activePage = 0; }
+          var page = scene.pages[activePage];
+          note.textContent = "Экран: " + (page.title || page.id || String(activePage + 1));
+          renderMenu(scene.menu, scene);
+          renderPage(page, scene);
+          return;
+        }
+
+        note.textContent = "Сцена: web/demo.json";
+        renderMenu(null, scene);
+        renderPage(scene, scene);
+      }
+
+      function load(force) {
+        var url = panelId
+          ? "/api/panel?id=" + encodeURIComponent(panelId) + "&ts=" + Date.now()
+          : "/api/demo?ts=" + Date.now();
+
+        return fetch(url, { cache: "no-store" })
+          .then(function (response) { return response.json(); })
+          .then(function (data) {
+            var scene = panelId ? (data && data.scene) : data;
+            if (!scene || (!Array.isArray(scene.rows) && !Array.isArray(scene.pages))) {
+              if (panelId) {
+                stage.innerHTML = '<div class="empty">В панели нет сцены — нажми «В панель» в демонстрации</div>';
+                return;
+              }
+              return;
+            }
+
+            var raw = JSON.stringify(scene);
+            if (!force && raw === lastRaw) { return; }
+            lastRaw = raw;
+            render(scene);
+            measureFrames();
+            setTimeout(measureFrames, 400);
+            setTimeout(measureFrames, 1200);
+          })
+          .catch(function (error) {
+            stage.className = "scene";
+            stage.removeAttribute("style");
+            stage.innerHTML = "";
+            menuBar.innerHTML = "";
+            stage.innerHTML = '<div class="empty">Не удалось прочитать сцену: ' +
+              String(error.message || error) + "</div>";
+          });
+      }
+
+      function savePanel(button) {
+        var id = panelId || "project-autoclave";
+        var label = button.textContent;
+        button.textContent = "Сохраняю…";
+
+        fetch("/api/demo?ts=" + Date.now(), { cache: "no-store" })
+          .then(function (response) { return response.json(); })
+          .then(function (scene) {
+            return fetch("/api/panel?id=" + encodeURIComponent(id), { cache: "no-store" })
+              .then(function (response) { return response.ok ? response.json() : null; })
+              .then(function (panel) {
+                if (!panel || !panel.id) {
+                  panel = { id: id, title: "Автоклав", widgets: [] };
+                }
+                panel.scene = scene;
+                return fetch("/api/panel?id=" + encodeURIComponent(id), {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(panel)
+                });
+              });
+          })
+          .then(function (response) { return response.json(); })
+          .then(function (result) {
+            button.textContent = result && result.ok ? "Сохранено" : "Не сохранилось";
+            setTimeout(function () { button.textContent = label; }, 1600);
+          })
+          .catch(function (error) {
+            button.textContent = "Ошибка";
+            setTimeout(function () { button.textContent = label; }, 1600);
+            console.error(error);
+          });
+      }
+
+      document.getElementById("reload").addEventListener("click", function () { load(true); });
+      document.getElementById("to-panel").addEventListener("click", function () {
+        savePanel(this);
+      });
+      load(true);
+      setInterval(function () { load(false); }, 2000);
+      setInterval(measureFrames, 900);
+      setInterval(fitAllFrames, 1200);
+      window.addEventListener("resize", function () {
+        var cols = sceneCols();
+        if (sceneData && cols !== lastCols) {
+          render(sceneData);
+        }
+        fitAllFrames();
+        measureFrames();
+      });
+      setInterval(refreshLive, 1000);
+      refreshLive();
+    })();
+  </script>
+</body>
+</html>

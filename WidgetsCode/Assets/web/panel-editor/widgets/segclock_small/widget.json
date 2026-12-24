@@ -1,0 +1,17 @@
+{
+  "id": "segclock_small",
+  "name": "7 сег Часы секунды маленькие",
+  "category": "Индикаторы",
+  "purpose": "Часы на 7-сегментном табло; секунды вдвое меньше, двоеточие мигает.",
+  "params": {
+    "format": "HH:MM:SS",
+    "seconds_small": true,
+    "blink": true,
+    "size": 150,
+    "color": "#ffd166",
+    "bind": "time"
+  },
+  "author": "Elena Me · https://vk.ru/siaplc",
+  "company": "SiaGlobe · https://siaplc.ru",
+  "license": "MIT"
+}

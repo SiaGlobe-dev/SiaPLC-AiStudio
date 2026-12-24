@@ -1,0 +1,142 @@
+{
+  "schema": "sia.showcase/1",
+  "id": "SiaPLC-AiStudio",
+  "lang": "en",
+  "title": "SiaPLC-AiStudio — AI assistant for building project requirements",
+  "summary": "A desktop studio for newcomers: discuss the project with AI and turn settings, programs, pins, hardware, logic and the desired interface into verifiable requirements and passports. Four themes and a RU/EN/ZH interface.",
+  "description": [
+    {
+      "title": "What it is",
+      "text": "SiaPLC-AiStudio is a workspace for the early engineering stage. The user describes the intended result, while AI helps break it down into questions, requirements, hardware, logic, programs and the future interface."
+    },
+    {
+      "title": "Questions and human approval",
+      "text": "The studio shows requirements from the specification, questions and AI-proposed answers. A person checks and approves answers one by one; safety questions require a separate check, and unapproved work remains a draft."
+    },
+    {
+      "title": "Hardware, logic and passports",
+      "text": "Hardware and logic sections show passports, drivers and requirement → implementation → acceptance links. The studio helps prepare settings, programs and pins for the future build."
+    },
+    {
+      "title": "Interface, HMI and WebView2",
+      "text": "The widget workshop, operator panel preview and WebView2 interface editor show the idea on tablet and phone, with pages, shared layers and bindings."
+    },
+    {
+      "title": "Connected to SiaPLC",
+      "text": "FBD schemes, code and firmware are handled by SiaPLC-FBD-Mini and SiaPLC-HMI-Mini. AiStudio is audit-only: SiaPLC-FBD-Mini creates and owns projects, and AiStudio reads a completed project folder."
+    },
+    {
+      "title": "Four themes and three languages",
+      "text": "Appearance comes from JSON themes in web/themes: engineering dark-blue QUBIT-11 (default), light LUMA-1, tactical dark VECTRA-9 and light learning KIBER-7. RU/EN/ZH changes the native window, settings and web UI."
+    },
+    {
+      "title": "Example: Autoclave — a small project book",
+      "text": "Autoclave is an end-to-end teaching case: how a request to build an autoclave becomes a specification, questions, human-approved answers, requirements, passports, logic, a panel, code and acceptance evidence. It is an open engineering draft, not a certified medical sterilizer."
+    },
+    {
+      "title": "Where the project lives in FBD",
+      "text": "In SiaPLC-FBD-Mini → Projects → SiaPlc-ElenaMe → autoclave. On disk: C:\\SiaGlobe\\Arhive\\SiaSync\\Projects\\RELEASE\\SiaPLC-FBD-Mini\\Projects\\SiaPlc-ElenaMe\\autoclave. The project is a plain folder with a GitHub-ready README.md. AiStudio is audit-only: it reads this folder and does not create its own projects."
+    },
+    {
+      "title": "The order of work",
+      "text": "1. brief.md records the customer's words verbatim. 2. requirements.json holds 15 requirements, 14 questions, 7 assumptions and 6 safety rules. 3. answers.proposed.json is the AI draft. 4. answers.json records the human approving 14 of 14 answers. 5. design.md covers pins, power, logic and HMI. 6. project.ir.json is the machine-readable passport. 7. panel.json, the FBD scheme and generated/ are working representations. 8. validation-report.md and acceptance.md list checks and blockers."
+    },
+    {
+      "title": "What the JSON means and why it helps",
+      "text": "JSON is the project contract, not programmer settings. People can read it and programs can validate it. Entities have stable IDs (REQ-01, Q-01, ntc1, T-01); wires say output → input explicitly; requirements link to implementations and tests; AI proposals are separate from human decisions; changes diff cleanly in Git and feed several views from one source."
+    },
+    {
+      "title": "Files: specification, requirements, decisions",
+      "text": "brief.md is the source request plus SHA-256. requirements.json defines what to build and what to ask. answers.proposed.json contains AI drafts; answers.json contains human-approved answers with signatures and times. design.md describes ESP32-S3, NTC, active-low relay, two buttons, LCD, WiFi, NVS, buzzer, thermal cutoff, pressure relief valve, programs and safety. validation-report.md and acceptance.md hold blockers and tests T-01…T-14."
+    },
+    {
+      "title": "project.ir.json — the system passport",
+      "text": "14 hardware units of 13 passport types, 28 logic blocks of 23 types, 47 logic wires, 6 safety rules, 15 traceability entries, the board pin map and limits. The main path is NTC → filter → calibration → hysteresis → enable AND → pulse → safety layer → relay. Recipe program, purge, buttons, WiFi, NVS, LCD and buzzer live in the same JSON."
+    },
+    {
+      "title": "Panel, programs and code",
+      "text": "panel.json is the new live SiaPLC-HMI-Mini panel: 3 pages «Cycle», «Recipe», «Service», 28 widgets of 10 types including trend_chart, temperature_big, status_lamp, step_timeline, action_button, wifi_setup and web_header. Start Cycle, Stop and Reset were verified on the board; the bench switch blocks physical output. programs.json holds 10 programs and 4 purge profiles. generated/ is an ESP32 draft; hmi/ is the old prototype, not the HMI-Mini source."
+    },
+    {
+      "title": "Markdown files and images",
+      "text": "Eight Markdown files: README.md, brief.md, design.md, validation-report.md, acceptance.md, hmi/README.md, generated/README.md, Passports/logic/README.md. Three images: tablet, phone and a live purge screen — see the gallery below. README.md ties everything together as a short book ready for GitHub."
+    },
+    {
+      "title": "Checked in the scheme",
+      "text": "Verified on a real ESP32-S3: scheme.json has 39 executable blocks and 51 wires plus a note — 3 physical interfaces (NTC, LCD, WiFi), 22 logic blocks, web.server, 13 web cubes/displays. All IDs and ports were checked against the FBD palette. The panel has 3 pages, 28 widgets and 10 types, all from the canonical HMI-Mini catalog (111 widgets). Firmware built and flashed; the bench cycle ran 25 → 125 °C (purge) → 121 °C (hold) while the relay stayed off."
+    },
+    {
+      "title": "Status and safety",
+      "text": "14 answers are approved, but buildGate.allowed=false and deploymentAllowed=false. The IR and presets are not approved, power electronics and hardware protections are not reviewed, exact part models and relief-valve opening pressure are missing, and tests T-01…T-14 are still pending. Software logic never replaces a thermal cutoff, pressure relief valve or qualified electrical work."
+    }
+  ],
+  "features": [
+    {
+      "title": "AI requirements assistant",
+      "text": "A conversation about the project becomes requirements, questions, passports, logic and an interface plan."
+    },
+    {
+      "title": "A human approves",
+      "text": "AI answers are only proposals; approval, specialist verification and signing stay with the person."
+    },
+    {
+      "title": "Interface and HMI editor",
+      "text": "Operator panel, widgets, pages and tablet/phone previews."
+    },
+    {
+      "title": "Four themes",
+      "text": "QUBIT-11, LUMA-1, VECTRA-9 and KIBER-7 switch live and persist in config.json."
+    },
+    {
+      "title": "Русский, English, 中文",
+      "text": "One language switch for the header, settings, dialogs and web interface."
+    },
+    {
+      "title": "Local settings",
+      "text": "Theme, font, scale and window behaviour live in config.json and ui.json next to the program."
+    }
+  ],
+  "themes": [
+    {
+      "id": "qubit-11",
+      "title": "QUBIT-11",
+      "preview": "preview-qubit-11.webp",
+      "screen": "screen-qubit-11.png"
+    },
+    {
+      "id": "luma-1",
+      "title": "LUMA-1",
+      "preview": "preview-luma-1.webp",
+      "screen": "screen-luma-1.png"
+    },
+    {
+      "id": "vectra-9",
+      "title": "VECTRA-9",
+      "preview": "preview-vectra-9.webp",
+      "screen": "screen-vectra-9.png"
+    },
+    {
+      "id": "kiber-7",
+      "title": "KIBER-7",
+      "preview": "preview-kiber-7.webp",
+      "screen": "screen-kiber-7.png"
+    }
+  ],
+  "extra_screens": [
+    {
+      "id": "autoclave-tablet",
+      "file": "autoclave-tablet.png",
+      "title": "Autoclave · tablet panel"
+    },
+    {
+      "id": "autoclave-phone",
+      "file": "autoclave-phone.png",
+      "title": "Autoclave · the same panel on a phone"
+    },
+    {
+      "id": "autoclave-purge",
+      "file": "autoclave-purge.png",
+      "title": "Autoclave · purge cycle: live readings"
+    }
+  ]
+}

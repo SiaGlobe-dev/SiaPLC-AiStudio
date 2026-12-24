@@ -1,0 +1,67 @@
+bin/
+obj/
+release/
+dist/
+build/
+screenshots/
+*.user
+*.log
+*.pdb
+
+# приватные секреты и креды сети
+_private/
+
+# кэш PlatformIO и архивы сборок: это артефакты, в историю не кладём
+.pio/
+_archive/
+
+# опубликованные бинарники студии лежат рядом с исходниками, но это артефакты
+/SiaPLC-AiStudio.exe
+/SiaUpdater.exe
+/av_libglesv2.dll
+/libHarfBuzzSharp.dll
+/libSkiaSharp.dll
+/WebView2Loader.dll
+*.exe
+*.dll
+*.zip
+
+# Артефакты публикации и рабочие данные машины
+publish-debug/
+publish/
+data/
+logs/
+temp/
+_Tools/
+projects-work/
+
+# Документация остаётся локально и в git не попадает
+/docs/
+
+# Сгенерированные прошивки проектов (в них .pio и сотни мегабайт)
+/Projects/*
+# Учебный проект «Блинк» — маленький, показываем людям как пример данных
+!/Projects/blink
+# …но утверждения и сгенерированную панель в репозиторий не кладём
+/Projects/blink/answers.json
+/Projects/blink/hmi/
+/Projects/blink/generated/
+# Экспорт чертежей (PNG/SVG) — рабочие файлы, не исходники
+/exports/
+# Профили и кеш WebView2 рядом с программой (как у SiaEdit)
+*.WebView2/
+# Общий кеш библиотек PlatformIO для всех проектов
+/_pio/
+
+# Локальные настройки и резервные копии — не исходники
+/local.json
+/ui.json
+/projects-view.json
+*.bak
+# Черновые резервные копии файлов и локальные указатели путей машины — не для публикации
+*.bak*
+*.path
+
+# HANDOFF.md — внутренний документ, на GitHub не заливается (передача смены).
+HANDOFF.md
+**/HANDOFF.md
