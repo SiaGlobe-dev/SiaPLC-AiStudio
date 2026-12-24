@@ -1,5 +1,7 @@
 # Промпт для ИИ-разработчика — SiaPLC-AiStudio (v4)
 
+🏠 **Все программы экосистемы SiaGlobe:** [github.com/SiaGlobe-dev](https://github.com/SiaGlobe-dev)
+
 > **Статус: Аудит.** Проект живёт в `C:\SiaGlobe\Arhive\SiaSync\Projects\RELEASE\SiaPLC-AiStudio`.
 > **Аудит + редакторы JSON.** WebView2 используется только в «Аудите»: слева разделы проекта
 > строятся по составу папки, справа открываются редакторы рецептов и настроек устройства.
