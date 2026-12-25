@@ -15,9 +15,9 @@
     <Company>SiaGlobe</Company>
     <Description>SiaPLC-AiStudio — ИИ-помощник для сборки требований проекта: настройки, программы, пины, детали и желаемый интерфейс</Description>
     <FileDescription>SiaPLC-AiStudio — ИИ-помощник для сборки требований проекта</FileDescription>
-    <Version>0.1.439</Version>
-    <FileVersion>0.1.439</FileVersion>
-    <AssemblyVersion>0.1.439</AssemblyVersion>
+    <Version>0.1.442</Version>
+    <FileVersion>0.1.442</FileVersion>
+    <AssemblyVersion>0.1.442</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -45,20 +45,23 @@
   <!-- Новый стандарт FBD-Mini: оболочка, темы, настройки и локализация.
        Исходники эталона только читаются и компилируются в эту сборку; FBD не изменяется. -->
   <ItemGroup>
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Models\ThemeSpec.cs" Link="Linked\ThemeSpec.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\ThemeManager.cs" Link="Linked\ThemeManager.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UiSettings.cs" Link="Linked\UiSettings.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\Localization.cs" Link="Linked\Localization.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Services\UiLocalizer.cs" Link="Linked\UiLocalizer.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\ChromeOptions.cs" Link="Linked\ChromeOptions.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\ChromeWindow.cs" Link="Linked\ChromeWindow.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\IChromeInteractive.cs" Link="Linked\IChromeInteractive.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\ThemeCard.cs" Link="Linked\ThemeCard.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\PanelSwitch.cs" Link="Linked\PanelSwitch.cs" />
-    <Compile Include="..\..\RELEASE\SiaPLC-FBD-Mini\Controls\WindowChrome.cs" Link="Linked\WindowChrome.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Models\ThemeSpec.cs" Link="Linked\ThemeSpec.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\ThemeManager.cs" Link="Linked\ThemeManager.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\UiSettings.cs" Link="Linked\UiSettings.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\Localization.cs" Link="Linked\Localization.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\UiLocalizer.cs" Link="Linked\UiLocalizer.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Controls\ChromeOptions.cs" Link="Linked\ChromeOptions.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Controls\ChromeWindow.cs" Link="Linked\ChromeWindow.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Controls\IChromeInteractive.cs" Link="Linked\IChromeInteractive.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Controls\ThemeCard.cs" Link="Linked\ThemeCard.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Controls\PanelSwitch.cs" Link="Linked\PanelSwitch.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Controls\WindowChrome.cs" Link="Linked\WindowChrome.cs" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Витринный кадр самой Studio: клиентский контур, приватная закраска, PNG/WebP. -->
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\WindowShot.cs" Link="Linked\WindowShot.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\ShowcaseExport.cs" Link="Linked\ShowcaseExport.cs" />
     <PackageReference Include="Avalonia" Version="12.1.4" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />

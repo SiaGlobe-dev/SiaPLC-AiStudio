@@ -2,6 +2,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -9,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using SiaPLC.AiStudio.Cases;
@@ -50,7 +52,13 @@ public partial class MainWindow : ChromeWindow
     public MainWindow()
     {
         InitializeComponent();
+        // directive_main_form_no_rounding: акцентная рамка и прямые внешние углы
+        // главной формы; внутренние карточки сохраняют геометрию темы.
+        SquareWindowFrame = true;
         WindowState = WindowState.Maximized;
+        // В режиме «только Аудит» DataContext может не назначаться — витринный мост
+        // обязан быть готов сразу после создания окна, а не только после LoadProject.
+        PreviewBridge.ShowcaseShot = ShowcaseShot;
 
         // Ошибки JS в редакторе интерфейса и HMI-предпросмотре: зонд ставится в
         // каждый кадр (включая iframe-виджеты) до скриптов страницы, а строка
@@ -379,11 +387,93 @@ public partial class MainWindow : ChromeWindow
         PreviewBridge.Capture = CapturePreviewAsync;
         PreviewBridge.GeometryJson = BuildGeometryJsonAsync;
         PreviewBridge.SetDevice = SetPreviewDeviceAsync;
+        PreviewBridge.ShowcaseShot = ShowcaseShot;
 
         Dispatcher.UIThread.Post(ApplyHmiViewport, DispatcherPriority.Loaded);
         Dispatcher.UIThread.Post(
             () => FontSize = _uiFontSize,
             DispatcherPriority.Loaded);
+    }
+
+    /// <summary>
+    /// GET|POST /api/showcase-shot?out=...png|webp&amp;theme=luma-1&amp;privacy=1&amp;quality=78
+    /// Полный кадр главного окна Studio через собственный RenderTargetBitmap. Privacy
+    /// закрашивает личные пути/IP в готовом PNG; после кадра возвращается прежняя тема.
+    /// </summary>
+    public string ShowcaseShot(IReadOnlyDictionary<string, string> query)
+    {
+        string Arg(string name) => query.TryGetValue(name, out var v) ? v ?? "" : "";
+        var output = Arg("out").Trim();
+        if (output.Length == 0) return JsonSerializer.Serialize(new { ok = false, error = "не задан out" });
+        output = Path.GetFullPath(output);
+        var format = Arg("format").TrimStart('.').ToLowerInvariant();
+        if (format.Length == 0) format = Path.GetExtension(output).TrimStart('.').ToLowerInvariant();
+        if (format is not ("png" or "webp"))
+            return JsonSerializer.Serialize(new { ok = false, error = "формат только png или webp" });
+        var quality = int.TryParse(Arg("quality"), out var q) ? Math.Clamp(q, 1, 100) : 100;
+        var privacy = Arg("privacy") != "0";
+        var requested = Arg("theme").Trim().ToLowerInvariant();
+        var known = ThemeManager.Has(requested) ? ThemeManager.Resolve(requested).Id : "";
+        var previous = ThemeManager.Current.Id;
+        string? captureFile = null;
+        string? temp = null;
+        var error = "";
+        var redacted = 0;
+        try
+        {
+            if (known.Length > 0 && !known.Equals(previous, StringComparison.OrdinalIgnoreCase))
+            {
+                Dispatcher.UIThread.InvokeAsync(() => ThemeManager.Apply(known, persist: false)).GetAwaiter().GetResult();
+                Thread.Sleep(700);
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(output) ?? ".");
+            temp = Path.Combine(Path.GetTempPath(), "sia-aistudio-showcase-" + Guid.NewGuid().ToString("N") + ".png");
+            // Родной Avalonia RenderTargetBitmap рисует саму оболочку и страницу Аудита:
+            // без оконного композитора, без чужих окон и без системной тени.
+            captureFile = Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                var w = Math.Max(1, (int)Math.Round(Bounds.Width));
+                var h = Math.Max(1, (int)Math.Round(Bounds.Height));
+                using var rtb = new RenderTargetBitmap(new PixelSize(w, h), new Vector(96, 96));
+                rtb.Render(this);
+                rtb.Save(temp);
+                return temp;
+            }).GetAwaiter().GetResult();
+            if (!File.Exists(temp) || new FileInfo(temp).Length == 0)
+            {
+                captureFile = null;
+                error = "RenderTargetBitmap вернул пустой кадр";
+            }
+            else
+            {
+                if (privacy)
+                {
+                    var size = ShowcaseExport.RasterSize(captureFile);
+                    redacted = Dispatcher.UIThread.InvokeAsync(() =>
+                        ShowcaseExport.RedactPrivateText(this, captureFile, size.Width, size.Height)).GetAwaiter().GetResult();
+                }
+                if (format == "png") { File.Copy(captureFile, output, true); captureFile = output; }
+                else if (ShowcaseExport.TryWebp(captureFile, output, quality, out error)) captureFile = output;
+                else captureFile = null;
+            }
+        }
+        catch (Exception ex) { error = ex.Message; captureFile = null; }
+        finally
+        {
+            try
+            {
+                if (temp is not null && File.Exists(temp)) File.Delete(temp);
+                if (known.Length > 0 && !known.Equals(previous, StringComparison.OrdinalIgnoreCase))
+                    Dispatcher.UIThread.InvokeAsync(() => ThemeManager.Apply(previous, persist: false)).GetAwaiter().GetResult();
+            }
+            catch (Exception ex) { Program.Log("showcase: восстановление темы — " + ex.Message); }
+        }
+        var dims = captureFile is null ? (0, 0) : ShowcaseExport.RasterSize(captureFile);
+        return JsonSerializer.Serialize(new
+        {
+            ok = captureFile is not null, path = captureFile ?? "", format, theme = ThemeManager.Current.Id,
+            privacy, privacy_redacted = redacted, width = dims.Item1, height = dims.Item2, error
+        });
     }
 
     private async void OnNewProject(object? sender, RoutedEventArgs e)

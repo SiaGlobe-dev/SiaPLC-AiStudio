@@ -18,6 +18,9 @@ public static class PreviewBridge
     /// <summary>Переключить устройство: phone / tablet. false — имя не распознано.</summary>
     public static Func<string, Task<bool>>? SetDevice { get; set; }
 
+    /// <summary>Витринный кадр главного окна Studio: query → JSON ответа.</summary>
+    public static Func<IReadOnlyDictionary<string, string>, string>? ShowcaseShot { get; set; }
+
     public static bool Ready => Capture is not null && GeometryJson is not null && SetDevice is not null;
 
     public static void Clear()
@@ -25,5 +28,6 @@ public static class PreviewBridge
         Capture = null;
         GeometryJson = null;
         SetDevice = null;
+        ShowcaseShot = null;
     }
 }

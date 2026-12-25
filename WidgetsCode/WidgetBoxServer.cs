@@ -1084,6 +1084,25 @@ public sealed class WidgetBoxServer : IDisposable
             });
         }
 
+        // Витринный кадр всего главного окна Studio (не только WebView-предпросмотра).
+        if (path.Equals("/api/showcase-shot", StringComparison.OrdinalIgnoreCase))
+        {
+            if (method is not ("GET" or "POST"))
+                return Fail(405, "Нужен GET или POST");
+            var showcase = PreviewBridge.ShowcaseShot;
+            if (showcase is null)
+                return Fail(503, "окно программы не открыто");
+            try
+            {
+                var json = await Task.Run(() => showcase(query));
+                return new Response(200, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(json));
+            }
+            catch (Exception ex)
+            {
+                return Fail(500, "витринный снимок не получился: " + ex.Message);
+            }
+        }
+
         // Снимки предпросмотра: то же окно, что «Телефон / Планшет».
         if (path.Equals("/api/geometry", StringComparison.OrdinalIgnoreCase))
         {
