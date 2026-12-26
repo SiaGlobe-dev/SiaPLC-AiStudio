@@ -113,23 +113,57 @@
       <Setter Property="MinHeight" Value="32" />
       <Setter Property="Padding" Value="8,2" />
       <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>  </Window.Styles>
+    </Style>
+    <!-- Верхняя панель основной программы: RU/EN/ZH и четыре темы. -->
+    <Style Selector="Button.header-pill">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource PanelText}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.header-pill /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,3" />
+    </Style>
+    <Style Selector="Button.header-pill:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ThPanelAltBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThLineBrush}" />
+    </Style>
+    <Style Selector="Button.header-pill:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ThLineBrush}" />
+    </Style>
+    <Style Selector="Button.header-pill:focus-visible /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+    </Style>
+    <Style Selector="Button.header-pill.active /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
+    </Style>
+    <Style Selector="Button.header-pill.active:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentHoverBrush}" />
+    </Style>
+  </Window.Styles>
 
 
   <chrome:ChromeWindow.Body>
   <!-- Один общий масштаб на всё окно: и размер шрифта, и масштаб формы. -->
   <LayoutTransformControl x:Name="GlobalScale">
-  <Grid RowDefinitions="Auto,*,Auto" Background="{DynamicResource AppBackground}">
-    <!-- ───────── путь проекта: под кастомной панелью, на всю ширину ───────── -->
-    <Border Grid.Row="0" Background="{DynamicResource ChromeBackground}"
-            BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,0,1"
-            Padding="12,6">
-      <TextBox x:Name="AuditFolderPath" MinHeight="36" IsReadOnly="True"
-               Watermark="Путь к проекту (выбор — в диспетчере FBD)" />
-    </Border>
-
+  <Grid RowDefinitions="*,Auto" Background="{DynamicResource AppBackground}">
     <!-- ───────── workspace ───────── -->
-    <LayoutTransformControl x:Name="WorkspaceScale" Grid.Row="1">
+    <LayoutTransformControl x:Name="WorkspaceScale" Grid.Row="0">
     <Grid x:Name="WorkspaceRoot" ColumnDefinitions="Auto,*">
 
       <!-- Старый 13-пунктный C# workbench выключен: SiaPLC-AiStudio работает как единый Аудит. -->
@@ -914,7 +948,7 @@
 
     </LayoutTransformControl>
     <!-- ───────── footer ───────── -->
-    <Border Grid.Row="2" Background="{DynamicResource StatusBackground}"
+    <Border Grid.Row="1" Background="{DynamicResource StatusBackground}"
             BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,1,0,0">
       <Grid Margin="18,4">
         <!-- MANIFEST-FOOTER-MIT: авторская строка, сайт — кликабельная ссылка. -->

@@ -40,7 +40,10 @@ public partial class MainWindow : ChromeWindow
     private HardwareApiServer? _hardwareApi;
     private WidgetsViewModel? _widgets;
     private List<ProjectInfo> _projects = new();
-    private Button? _projectBadge;
+    private readonly Dictionary<string, Button> _languageButtons = new();
+    private readonly Dictionary<string, Button> _themeButtons = new();
+    private StackPanel? _headerSwitcher;
+    private string _auditFolder = string.Empty;
     private ComboBox? _projectBoardCombo;
     private string _editorCase = string.Empty;
     private bool _reallyExit;
@@ -74,53 +77,27 @@ public partial class MainWindow : ChromeWindow
         HmiHost.JsError += (_, message) => OnWebJsError("HMI", message);
         UpdateWebJsBadge();
 
-        // Панель окна — собственный ChromeWindow нового стандарта FBD-Mini.
-        // Программа отдаёт только данные: название, выбор проекта, кнопки, значение шрифта.
+        // Панель окна по стандарту основных программ: название слева, переключатели
+        // трёх языков и четырёх тем — справа. Размер шрифта и масштаб — только в Настройках.
         ChromeOptions.Title = "SiaPLC-AiStudio";
         ChromeOptions.Subtitle = Loc.T("ИИ-помощник для сборки требований проекта");
         ChromeOptions.PanelHeight = 46;
-        ChromeOptions.BrandText = "SiaPLC-AiStudio";
-
-        // В шапке — только индикатор активного проекта. Выбор и фильтры живут
-        // на странице «Проекты» (единое место навигации по проектам).
-        _projectBadge = new Button
-        {
-            MinHeight = 32,
-            Padding = new Thickness(12, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            Content = Loc.T("Проект: —")
-        };
-        ToolTip.SetTip(_projectBadge, "Открыть страницу «Проекты»");
-        _projectBadge.Click += (_, _) =>
-        {
-            if (_viewModel is not null)
-            {
-                _viewModel.SelectedTabIndex = CaseWorkspaceViewModel.ProjectsTab;
-            }
-        };
-
-        var projectPanel = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 6,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        projectPanel.Children.Add(_projectBadge);
-
-        ChromeOptions.PanelContent = projectPanel;
-        ChromeOptions.PanelContentWidth = 240;
-        ChromeOptions.PanelContentLeftMargin = 14;
-
+        // Имя уже стоит слева. Правая плашка кита — белая и не читается на LUMA-1/KIBER-7,
+        // к тому же дублирует название; у основной программы её не показываем.
+        ChromeOptions.BrandText = string.Empty;
 
         ConfigureChromeButtons();
+        _headerSwitcher = BuildHeaderSwitcher();
+        ChromeOptions.PanelContent = _headerSwitcher;
+        ChromeOptions.PanelContentWidth = 536;
+        ChromeOptions.PanelContentLeftMargin = 18;
 
         // Оформление и настройки: палитра web/themes/*.json, размеры — ui.json.
         var ui = UiSettingsStore.Current;
         ApplyKitLook(ui);
-        // На панели два регулятора: «A− 20 A+» — размер шрифта, «− 100 % +» — масштаб формы.
-        ConfigureChromeSpinners(ui);
+        ChromeOptions.SetSpinners();
         BuildChrome();
-        RefreshSpinners();
+        RefreshHeaderState();
         SettingsUpdated += () => Dispatcher.UIThread.Post(ApplyCurrentSettings, DispatcherPriority.ContextIdle);
         UiSettingsStore.Changed += OnSettingsChanged;
         Loc.Changed += OnLanguageChanged;
@@ -257,27 +234,19 @@ public partial class MainWindow : ChromeWindow
         _projectBoardCombo.SelectedIndex = _viewModel.ProjectBoards.Count > 0 ? 0 : -1;
     }
 
-    /// <summary>Индикатор активного проекта в шапке + глобальное состояние.</summary>
+    /// <summary>Глобальное состояние активного проекта. В шапке его не дублируем.</summary>
     private void UpdateProjectBadge(ProjectInfo? project)
     {
         App.ActiveProjectId = project?.Id ?? string.Empty;
         App.ActiveProjectTitle = project?.Title ?? string.Empty;
-        if (_projectBadge is not null)
-        {
-            _projectBadge.Content = Loc.T("Проект:") + " " + (project?.Title ?? Loc.T("не выбран"));
-        }
     }
 
-    /// <summary>В шапке показываем папку FBD-проекта, которую сейчас читает Аудит.</summary>
+    /// <summary>Запоминаем открытый Аудит; название и путь показывает сама форма.</summary>
     private void UpdateAuditBadge(string folder)
     {
         var name = System.IO.Path.GetFileName(folder.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar));
         App.ActiveProjectId = string.Empty;
         App.ActiveProjectTitle = name;
-        if (_projectBadge is not null)
-        {
-            _projectBadge.Content = Loc.T("Аудит:") + " " + name;
-        }
     }
 
     private void LoadProject(ProjectInfo project)
@@ -532,7 +501,7 @@ public partial class MainWindow : ChromeWindow
 
     private void OnOpenAuditPathClick(object? sender, RoutedEventArgs e)
     {
-        var path = AuditFolderPath.Text?.Trim();
+        var path = _auditFolder.Trim();
         if (string.IsNullOrWhiteSpace(path))
         {
             _viewModel?.AddProjectError("Укажите путь к папке проекта");
@@ -561,7 +530,7 @@ public partial class MainWindow : ChromeWindow
             return;
         }
 
-        AuditFolderPath.Text = path;
+        _auditFolder = path;
         UpdateAuditBadge(path);
         AuditFolderPage.Open(path);
         SaveLastAuditFolder(path);
@@ -604,7 +573,7 @@ public partial class MainWindow : ChromeWindow
         var lastAudit = ReadLastAuditFolder();
         if (!string.IsNullOrWhiteSpace(lastAudit))
         {
-            AuditFolderPath.Text = lastAudit;
+            _auditFolder = lastAudit;
         }
 
         UpdateFbdProgramStatus();
@@ -744,7 +713,7 @@ public partial class MainWindow : ChromeWindow
         var folder = AuditFolderPage.CurrentFolder;
         if (string.IsNullOrWhiteSpace(folder))
         {
-            folder = AuditFolderPath.Text?.Trim() ?? string.Empty;
+            folder = _auditFolder.Trim();
         }
 
         if (string.IsNullOrWhiteSpace(folder) || !System.IO.Directory.Exists(folder))
@@ -761,7 +730,7 @@ public partial class MainWindow : ChromeWindow
         var folder = AuditFolderPage.CurrentFolder;
         if (string.IsNullOrWhiteSpace(folder))
         {
-            folder = AuditFolderPath.Text?.Trim() ?? string.Empty;
+            folder = _auditFolder.Trim();
         }
 
         if (string.IsNullOrWhiteSpace(folder) || !System.IO.Directory.Exists(folder))
@@ -1034,10 +1003,6 @@ public partial class MainWindow : ChromeWindow
         }
     }
 
-    private void OnFontMinus(object? sender, RoutedEventArgs e) => StepFont(-1);
-
-    private void OnFontPlus(object? sender, RoutedEventArgs e) => StepFont(1);
-
     /// <summary>Кнопки шапки: подписи и подсказки из текущего языка (RU/EN/ZH).</summary>
     private void ConfigureChromeButtons()
     {
@@ -1057,45 +1022,90 @@ public partial class MainWindow : ChromeWindow
             });
     }
 
-    private void ConfigureChromeSpinners(UiSettings ui)
+    /// <summary>
+    /// Стандарт основной программы: три языка, затем четыре темы. Значения
+    /// «RU / EN / ZH» и коды тем — не переводятся: это имена вариантов.
+    /// </summary>
+    private StackPanel BuildHeaderSwitcher()
     {
-        ChromeOptions.SetSpinners(
-            new ChromeSpinner
+        var switcher = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+
+        foreach (string code in Loc.Codes)
+        {
+            var language = code;
+            var button = CreateHeaderPill(language.ToUpperInvariant(), 42);
+            button.Click += (_, _) => ChangeLanguage(language);
+            _languageButtons[language] = button;
+            switcher.Children.Add(button);
+        }
+
+        switcher.Children.Add(new Border
+        {
+            Width = 1,
+            Height = 20,
+            Margin = new Thickness(8, 0),
+            Background = ThemeManager.Br("ThLineBrush"),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+
+        foreach (string id in new[] { "qubit-11", "luma-1", "vectra-9", "kiber-7" })
+        {
+            var theme = ThemeManager.Themes.FirstOrDefault(t =>
+                t.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+            if (theme is null) continue;
+
+            var themeId = theme.Id;
+            var button = CreateHeaderPill(theme.DisplayName, 0);
+            button.Click += (_, _) =>
             {
-                Minus = "A−",
-                Plus = "A+",
-                Value = ((int)Math.Round(ui.FontSize)).ToString(),
-                Tip = Loc.T("Размер шрифта"),
-                Step = up =>
+                if (!ThemeManager.Current.Id.Equals(themeId, StringComparison.OrdinalIgnoreCase))
                 {
-                    StepFont(up ? 1 : -1);
-                    return ((int)Math.Round(UiSettingsStore.Current.FontSize)).ToString();
+                    ThemeManager.Apply(themeId, persist: true);
                 }
-            },
-            new ChromeSpinner
-            {
-                Minus = "−",
-                Plus = "+",
-                Value = ((int)Math.Round(ui.Zoom * 100)).ToString() + " %",
-                Tip = Loc.T("Масштаб формы"),
-                Step = up =>
-                {
-                    StepZoom(up ? 0.05 : -0.05);
-                    return ((int)Math.Round(UiSettingsStore.Current.Zoom * 100)).ToString() + " %";
-                }
-            });
+            };
+            _themeButtons[themeId] = button;
+            switcher.Children.Add(button);
+        }
+
+        return switcher;
     }
 
-    private static void StepFont(int delta)
+    private static Button CreateHeaderPill(string caption, double fixedWidth)
     {
-        UiSettingsStore.Update(state =>
-            state.FontSize = Math.Clamp(state.FontSize + delta, 14, 40));
+        var button = new Button
+        {
+            Content = caption,
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Cursor = new Cursor(StandardCursorType.Hand)
+        };
+        button.Classes.Add("header-pill");
+        if (fixedWidth > 0) button.Width = fixedWidth;
+        return button;
     }
 
-    private static void StepZoom(double delta)
+    /// <summary>Подсветить текущий язык и тему после любого способа их смены.</summary>
+    private void RefreshHeaderState()
     {
-        UiSettingsStore.Update(state =>
-            state.Zoom = Math.Clamp(Math.Round(state.Zoom + delta, 2), 0.8, 1.4));
+        foreach (var pair in _languageButtons)
+        {
+            pair.Value.Classes.Set("active", pair.Key == Loc.Language);
+            ToolTip.SetTip(pair.Value, Loc.T("Язык интерфейса") + ": " + pair.Key.ToUpperInvariant());
+        }
+
+        foreach (var pair in _themeButtons)
+        {
+            pair.Value.Classes.Set("active",
+                pair.Key.Equals(ThemeManager.Current.Id, StringComparison.OrdinalIgnoreCase));
+            ToolTip.SetTip(pair.Value, Loc.T("Тема оформления") + ": " + (pair.Value.Content as string ?? pair.Key));
+        }
     }
 
     private void RefreshWebViewHtml()
@@ -1622,13 +1632,8 @@ private void OnWorkspacePropertyChanged(object? sender, PropertyChangedEventArgs
             UiLocalizer.ReapplyAll();
             ChromeOptions.Subtitle = Loc.T("ИИ-помощник для сборки требований проекта");
             ConfigureChromeButtons();
-            ConfigureChromeSpinners(UiSettingsStore.Current);
             BuildChrome();
-            var project = _projects.FirstOrDefault(p =>
-                              p.Id.Equals(_viewModel?.Case.CaseId, StringComparison.OrdinalIgnoreCase))
-                          ?? _projects.FirstOrDefault();
-            UpdateProjectBadge(project);
-            RefreshSpinners();
+            RefreshHeaderState();
             ApplyWebLanguage();
             RefreshWebViewHtml();
         });
@@ -1648,14 +1653,7 @@ private void OnWorkspacePropertyChanged(object? sender, PropertyChangedEventArgs
         FontSize = _uiFontSize;
         ApplyFontScale();
         RefreshWebViewHtml();
-        RefreshSpinners();
-    }
-
-    private void RefreshSpinners()
-    {
-        RefreshSpinnerValues(spinner => spinner.Minus == "−"
-            ? ((int)Math.Round(UiSettingsStore.Current.Zoom * 100)).ToString() + " %"
-            : ((int)Math.Round(UiSettingsStore.Current.FontSize)).ToString());
+        RefreshHeaderState();
     }
 
     /// <summary>
@@ -1712,14 +1710,6 @@ private void OnWorkspacePropertyChanged(object? sender, PropertyChangedEventArgs
         Resources["WarningForeground"] = ThemeManager.Br("ThWarnBrush");
 
         var headerText = ThemeManager.Br("ThHeaderTextBrush");
-        if (_projectBadge is not null)
-        {
-            _projectBadge.Background = panelAlt;
-            _projectBadge.Foreground = text;
-            _projectBadge.BorderBrush = border;
-            _projectBadge.BorderThickness = new Thickness(1);
-            _projectBadge.CornerRadius = new CornerRadius(ThemeManager.Current.ButtonRadius);
-        }
         PanelBackground = ThemeManager.Br("ThHeaderBrush");
         Background = window;
         Resources["PanelText"] = headerText;
