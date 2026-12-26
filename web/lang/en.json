@@ -925,9 +925,51 @@
     "▶ Симуляция": "▶ Simulation",
     "● вкл": "● on",
     "⚠ АВАРИЙНЫЙ СТОП": "⚠ EMERGENCY STOP",
-    "🔔 авария": "🔔 alarm"
+    "🔔 авария": "🔔 alarm",
+    "Аудит проекта": "Project audit",
+    "Откройте папку готового проекта SiaPLC-FBD-Mini: здесь видны черновик ТЗ, вопросы и требования, рецепты, настройки, проверка и файлы.": "Open a finished SiaPLC-FBD-Mini project folder: here you can see the draft specification, questions and requirements, recipes, settings, checks and files.",
+    "Открыть папку проекта…": "Open project folder…",
+    "РАЗДЕЛЫ ПРОЕКТА": "PROJECT SECTIONS",
+    "Рецепты": "Recipes",
+    "Общие настройки": "General settings",
+    "Файлы": "Files",
+    "СОСТАВ ПАПКИ": "FOLDER CONTENTS",
+    "В папке нет файлов.": "The folder has no files.",
+    "ФАЙЛ": "FILE"
   },
   "patterns": [
+    {
+      "re": "^АУДИТ · (.+)$",
+      "repl": "AUDIT · $1"
+    },
+    {
+      "re": "^Утверждено · ответы (\\d+)/(\\d+)$",
+      "repl": "Approved · answers $1/$2"
+    },
+    {
+      "re": "^Требует согласования · (\\d+) блок\\.$",
+      "repl": "Needs approval · $1 blocking"
+    },
+    {
+      "re": "^(\\d+) требований · (\\d+) вопросов$",
+      "repl": "Requirements: $1 · Questions: $2"
+    },
+    {
+      "re": "^СОСТАВ ПАПКИ · (\\d+)$",
+      "repl": "FOLDER CONTENTS · $1"
+    },
+    {
+      "re": "^Приёмка: ([\\s\\S]+)$",
+      "repl": "Acceptance: $1"
+    },
+    {
+      "re": "^Предложенный ответ: ([\\s\\S]+)$",
+      "repl": "Proposed answer: $1"
+    },
+    {
+      "re": "^Нет файла: ([\\s\\S]+)$",
+      "repl": "Missing file: $1"
+    },
     {
       "re": "^Выбрано: (\\d+)$",
       "repl": "Selected: $1"

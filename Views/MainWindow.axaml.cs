@@ -1632,11 +1632,25 @@ private void OnWorkspacePropertyChanged(object? sender, PropertyChangedEventArgs
             UiLocalizer.ReapplyAll();
             ChromeOptions.Subtitle = Loc.T("ИИ-помощник для сборки требований проекта");
             ConfigureChromeButtons();
+            // BuildChrome только добавляет новый слой: старую шапку владелец окна
+            // снимает сам при смене темы. На смене языка делаем то же до пересборки,
+            // иначе прежняя панель перекрывает новую и переключатели исчезают.
+            DetachChromePanel();
             BuildChrome();
             RefreshHeaderState();
             ApplyWebLanguage();
             RefreshWebViewHtml();
         });
+    }
+
+    private void DetachChromePanel()
+    {
+        if (_headerSwitcher?.Parent is Panel switcherHost
+            && switcherHost.Parent is Border panel
+            && panel.Parent is Panel root)
+        {
+            root.Children.Remove(panel);
+        }
     }
 
     private void OnSettingsChanged()

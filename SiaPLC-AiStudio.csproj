@@ -15,9 +15,9 @@
     <Company>SiaGlobe</Company>
     <Description>SiaPLC-AiStudio — ИИ-помощник для сборки требований проекта: настройки, программы, пины, детали и желаемый интерфейс</Description>
     <FileDescription>SiaPLC-AiStudio — ИИ-помощник для сборки требований проекта</FileDescription>
-    <Version>0.1.446</Version>
-    <FileVersion>0.1.446</FileVersion>
-    <AssemblyVersion>0.1.446</AssemblyVersion>
+    <Version>0.1.447</Version>
+    <FileVersion>0.1.447</FileVersion>
+    <AssemblyVersion>0.1.447</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
