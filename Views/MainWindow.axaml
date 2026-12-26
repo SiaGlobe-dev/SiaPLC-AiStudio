@@ -132,8 +132,8 @@
     <LayoutTransformControl x:Name="WorkspaceScale" Grid.Row="1">
     <Grid x:Name="WorkspaceRoot" ColumnDefinitions="Auto,*">
 
-      <!-- навигация слева -->
-      <Border Background="{DynamicResource ChromeBackground}" BorderBrush="{DynamicResource BorderBrushSoft}"
+      <!-- Старый 13-пунктный C# workbench выключен: SiaPLC-AiStudio работает как единый Аудит. -->
+      <Border IsVisible="False" Background="{DynamicResource ChromeBackground}" BorderBrush="{DynamicResource BorderBrushSoft}"
               BorderThickness="0,0,1,0" MinWidth="232">
         <Grid RowDefinitions="Auto,*,Auto">
 
@@ -163,7 +163,7 @@
       </Border>
 
       <!-- центр -->
-      <TabControl Grid.Column="1" x:Name="Tabs" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" Margin="0">
+      <TabControl Grid.Column="1" x:Name="Tabs" SelectedIndex="11" Margin="0">
         <TabItem Header="Проекты">
           <Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto">

@@ -10,6 +10,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using SiaPLC.AiStudio.Controls;
 using SiaPLC.AiStudio.Inspector;
 using SiaPLC.AiStudio.Rendering;
@@ -32,6 +33,7 @@ public sealed class AuditFolderView : UserControl
 
     /// <summary>Папка, открытая в Аудите; пустая, пока ничего не выбрано.</summary>
     public string CurrentFolder => _folder;
+    public event Action<string>? FolderPicked;
 
     public AuditFolderView()
     {
@@ -53,12 +55,50 @@ public sealed class AuditFolderView : UserControl
 
     private void ShowEmpty()
     {
-        Content = new TextBlock
+        var open = new Button
         {
-            Text = "Выберите папку проекта кнопкой «Открыть папку…» на вкладке «Проекты».",
-            Margin = new Thickness(18),
-            TextWrapping = TextWrapping.Wrap,
-            Foreground = UiBrush.Res("TextPrimary", "#E8F0FF")
+            Content = "Открыть папку проекта…",
+            Padding = new Thickness(18, 9),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            FontSize = 20,
+            FontWeight = FontWeight.SemiBold
+        };
+        open.Classes.Add("primary");
+        open.Click += async (_, _) =>
+        {
+            var top = TopLevel.GetTopLevel(this);
+            if (top is null) return;
+            var picked = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = "Папка проекта для Аудита",
+                AllowMultiple = false
+            });
+            var path = picked.FirstOrDefault()?.Path.LocalPath;
+            if (!string.IsNullOrWhiteSpace(path)) FolderPicked?.Invoke(path);
+        };
+        Content = new StackPanel
+        {
+            Spacing = 12,
+            Margin = new Thickness(24),
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = "Аудит проекта",
+                    FontSize = 24,
+                    FontWeight = FontWeight.Bold,
+                    Foreground = UiBrush.Res("TextPrimary", "#E8F0FF")
+                },
+                new TextBlock
+                {
+                    Text = "Откройте папку готового проекта SiaPLC-FBD-Mini: здесь видны черновик ТЗ, вопросы и требования, рецепты, настройки, проверка и файлы.",
+                    FontSize = 18,
+                    Width = 760,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    TextWrapping = TextWrapping.Wrap
+                },
+                open
+            }
         };
     }
 

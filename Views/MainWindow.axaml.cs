@@ -52,6 +52,10 @@ public partial class MainWindow : ChromeWindow
     public MainWindow()
     {
         InitializeComponent();
+        // В штатном режиме это только Аудит: старые C#-вкладки не показываем и не
+        // даём переключиться в пустые оболочки. Единственная страница сама открывает папку.
+        Tabs.SelectedIndex = CaseWorkspaceViewModel.AuditTab;
+        AuditFolderPage.FolderPicked += OpenAuditFolder;
         // directive_main_form_no_rounding: акцентная рамка и прямые внешние углы
         // главной формы; внутренние карточки сохраняют геометрию темы.
         SquareWindowFrame = true;
