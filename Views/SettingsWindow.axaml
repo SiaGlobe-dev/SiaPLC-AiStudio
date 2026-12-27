@@ -69,7 +69,7 @@
       <Setter Property="Padding" Value="14,5"/>
       <Setter Property="MinHeight" Value="32"/>
       <Setter Property="FontSize" Value="13"/>
-      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="FontWeight" Value="Normal"/>
       <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Button.choice:pointerover /template/ ContentPresenter">
@@ -195,7 +195,7 @@
                   </StackPanel>
                   <StackPanel Spacing="6">
                     <TextBlock Classes="caption" Text="Тема оформления"/>
-                    <ComboBox x:Name="ThemePicker" AutomationProperties.AutomationId="SettingsThemePicker" MinWidth="230" HorizontalAlignment="Left"/>
+          <ComboBox x:Name="ThemePicker" AutomationProperties.AutomationId="SettingsThemePicker" MinWidth="230" HorizontalAlignment="Left" FontWeight="Normal"/>
                   </StackPanel>
                   <Border Height="1" Background="{DynamicResource ThLineBrush}"/>
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
