@@ -12,6 +12,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using SiaPLC.AiStudio.Services;
 using SiaPLC.AiStudio.Views;
+using SiaPLC.FbdMini.Controls;
 using SiaPLC.FbdMini.Services;
 
 namespace SiaPLC.AiStudio;
@@ -52,6 +53,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        ChromeOptions.Use(this);
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -60,12 +62,20 @@ public partial class App : Application
         {
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-            // Новый стандарт FBD-Mini: оформление из web/themes/*.json,
-            // размеры и поведение окна — из ui.json, язык — из web/lang/*.json.
+            // Штатная оболочка, настройки, язык и темы — из SiaGlobe.UI.Kit.
+            // Прикладной WebView-холст получает цветовые пресеты из color-presets.
             UiSettingsStore.Load(AppContext.BaseDirectory);
-            ThemeManager.Initialize(Path.Combine(AppContext.BaseDirectory, "web", "themes"));
-            ThemeManager.Apply(AppConfig.ReadTheme(AppContext.BaseDirectory));
+            ThemeManager.Initialize(Path.Combine(AppContext.BaseDirectory, "web", "color-presets"));
             Loc.Init(AppContext.BaseDirectory);
+            bool hadKitState = File.Exists(Path.Combine(AppContext.BaseDirectory, "ui-kit.json"));
+            KitUi.Initialize(AppConfig.ProgramId, AppConfig.Version, AppInfo.Build);
+            if (!hadKitState && KitUi.Runtime is { } kit)
+            {
+                // Первый пуск после перехода на Kit: выбор темы и языка из прежнего config.json
+                // переносится в каноническое состояние ui-kit.json, дальше источник — только Kit.
+                kit.SetTheme(AppConfig.ReadTheme(AppContext.BaseDirectory));
+                kit.SetLanguage(Loc.Language);
+            }
 
             _window = new MainWindow();
 

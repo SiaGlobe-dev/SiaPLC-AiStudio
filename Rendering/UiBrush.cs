@@ -9,7 +9,7 @@ namespace SiaPLC.AiStudio.Rendering;
 
 /// <summary>
 /// Единый источник цветов для окон и панелей, которые строятся кодом:
-/// активная тема нового ThemeManager FBD-Mini (web/themes/*.json).
+/// активная тема SiaGlobe.UI.Kit и её цветовые пресеты (web/color-presets/*.json).
 /// Так диалоги и предпросмотр одинаково читаемы в светлой и тёмной теме.
 /// </summary>
 public static class UiBrush

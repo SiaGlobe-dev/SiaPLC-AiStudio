@@ -17,145 +17,6 @@
         FontSize="18"
         FontFamily="Segoe UI">
 
-  <Window.Styles>
-    <Style Selector="TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-    </Style>
-    <Style Selector="TextBlock.muted">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-    </Style>
-    <Style Selector="TextBlock.section">
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-    </Style>
-    <Style Selector="Border.card">
-      <Setter Property="Background" Value="{DynamicResource SurfaceBackground}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="10" />
-      <Setter Property="Padding" Value="14" />
-    </Style>
-    <Style Selector="Border.pill">
-      <Setter Property="CornerRadius" Value="20" />
-      <Setter Property="Padding" Value="8,3" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Button.primary">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="7" />
-      <Setter Property="Padding" Value="12,7" />
-    </Style>
-    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
-    </Style>
-    <Style Selector="Button.ghost">
-      <Setter Property="Background" Value="{DynamicResource SecondaryBackground}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="7" />
-      <Setter Property="Padding" Value="10,6" />
-    </Style>
-    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource SecondaryHover}" />
-    </Style>
-    <Style Selector="Button.link">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="HorizontalContentAlignment" Value="Left" />
-    </Style>
-    <Style Selector="TextBox">
-      <Setter Property="Background" Value="{DynamicResource InputBackground}" />
-      <Setter Property="Foreground" Value="{DynamicResource InputForeground}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="6" />
-      <Setter Property="Padding" Value="8,6" />
-    </Style>
-    <Style Selector="CheckBox">
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-    </Style>
-    <Style Selector="TabItem">
-      <Setter Property="Padding" Value="10,5" />
-      <Setter Property="MinHeight" Value="32" />
-      <Setter Property="Margin" Value="0,3,4,0" />
-    </Style>
-    <Style Selector="TabItem:selected">
-      <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-    </Style>
-
-    <!-- Меню слева: вкладки живут в колонке навигации, их полоса в TabControl скрыта. -->
-    <Style Selector="ListBox#NavList">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Padding" Value="8" />
-    </Style>
-    <Style Selector="ListBox#NavList ListBoxItem">
-      <Setter Property="Padding" Value="10,7" />
-      <Setter Property="Margin" Value="0,1" />
-      <Setter Property="CornerRadius" Value="8" />
-    </Style>
-    <Style Selector="ListBox#NavList ListBoxItem:selected">
-      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
-    </Style>
-    <Style Selector="TabControl#Tabs /template/ ItemsPresenter#PART_ItemsPresenter">
-      <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <!-- Поле проекта живёт на панели кита: та же полупрозрачная подложка и белый текст. -->
-    <Style Selector="ComboBox.panel-combo">
-      <Setter Property="Background" Value="{DynamicResource PanelPill}" />
-      <Setter Property="Foreground" Value="{DynamicResource PanelText}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource PanelHover}" />
-      <Setter Property="MinHeight" Value="32" />
-      <Setter Property="Padding" Value="8,2" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <!-- Верхняя панель основной программы: RU/EN/ZH и четыре темы. -->
-    <Style Selector="Button.header-pill">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="{DynamicResource PanelText}" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="10,0" />
-      <Setter Property="Height" Value="32" />
-      <Setter Property="MinHeight" Value="32" />
-      <Setter Property="FontSize" Value="15" />
-      <Setter Property="FontWeight" Value="Normal" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="Cursor" Value="Hand" />
-    </Style>
-    <Style Selector="Button.header-pill /template/ ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="10,3" />
-    </Style>
-    <Style Selector="Button.header-pill:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ThPanelAltBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ThLineBrush}" />
-    </Style>
-    <Style Selector="Button.header-pill:pressed /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ThLineBrush}" />
-    </Style>
-    <Style Selector="Button.header-pill:focus-visible /template/ ContentPresenter">
-      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
-    </Style>
-    <Style Selector="Button.header-pill.active /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentBrush}" />
-    </Style>
-    <Style Selector="Button.header-pill.active:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource ThAccentSoftBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ThAccentHoverBrush}" />
-    </Style>
-  </Window.Styles>
 
 
   <chrome:ChromeWindow.Body>
@@ -947,19 +808,12 @@
     </Grid>
 
     </LayoutTransformControl>
-    <!-- ───────── footer ───────── -->
-    <Border Grid.Row="1" Background="{DynamicResource StatusBackground}"
-            BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,1,0,0">
-      <Grid Margin="18,4">
-        <!-- MANIFEST-FOOTER-MIT: авторская строка, сайт — кликабельная ссылка. -->
-        <Button x:Name="AuthorLinkButton" Click="OnOpenSiteClick" HorizontalAlignment="Center"
-                Background="Transparent" BorderThickness="0" Padding="4,0"
-                Cursor="Hand" VerticalAlignment="Center"
-                Foreground="{DynamicResource TextPrimary}">
-          <TextBlock TextWrapping="Wrap" TextAlignment="Center"
-                     Text="SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT" />
-        </Button>
-      </Grid>
+    <!-- Локализованная строка состояния: отсутствие SiaSetup, результат запуска установщика. -->
+    <Border x:Name="UserNoticeBar" Grid.Row="1" IsVisible="False"
+            Background="{DynamicResource WarningCardBackground}"
+            BorderBrush="{DynamicResource WarningCardBorder}" BorderThickness="0,1,0,0">
+      <TextBlock x:Name="UserNoticeText" Margin="18,6" TextWrapping="Wrap"
+                 Foreground="{DynamicResource WarningForeground}" FontWeight="SemiBold" />
     </Border>
   </Grid>
   </LayoutTransformControl>

@@ -26,8 +26,8 @@
       "text": "Схема FBD, код и прошивка открываются профильными программами SiaPLC-FBD-Mini и SiaPLC-HMI-Mini. AiStudio — только Аудит: проекты создаёт и хранит SiaPLC-FBD-Mini, а Аудит читает папку готового проекта."
     },
     {
-      "title": "Четыре темы и три языка",
-      "text": "Оформление задаётся JSON-темами web/themes: инженерная тёмно-синяя QUBIT-11 (по умолчанию), светлая LUMA-1, тактическая тёмная VECTRA-9 и светлая учебная KIBER-7. Язык RU/EN/ZH переключает native-окно, настройки и web-часть."
+      "title": "Оболочка SiaGlobe.UI.Kit: четыре темы и три языка",
+      "text": "Шапка, четыре темы, язык RU/EN/ZH, шрифт, масштаб, немодальные настройки и подвал принадлежат SiaGlobe.UI.Kit. Активная тема и язык сохраняются в ui-kit.json; прикладные цветовые пресеты web/color-presets передают те же цвета WebView-холсту. Тёмные VECTRA-9 и QUBIT-11 и светлые LUMA-1 и KIBER-7 переключаются без перезапуска."
     },
     {
       "title": "Пример: Автоклав — маленькая книга проекта",
@@ -35,7 +35,7 @@
     },
     {
       "title": "Где проект лежит в FBD",
-      "text": "В SiaPLC-FBD-Mini → Проекты → SiaPlc-ElenaMe → autoclave. Путь на диске: C:\\SiaGlobe\\Arhive\\SiaSync\\Projects\\RELEASE\\SiaPLC-FBD-Mini\\Projects\\SiaPlc-ElenaMe\\autoclave. Проект — обычная папка с GitHub-ready README.md. AiStudio — только Аудит: он читает эту папку и не создаёт собственных проектов."
+      "text": "В SiaPLC-FBD-Mini → Проекты → SiaPlc-ElenaMe → autoclave. Проект — обычная папка с README.md, готовым к публикации на GitHub. AiStudio — только Аудит: он читает эту папку и не создаёт собственных проектов."
     },
     {
       "title": "Порядок работы",
@@ -85,7 +85,7 @@
     },
     {
       "title": "Четыре темы",
-      "text": "QUBIT-11, LUMA-1, VECTRA-9 и KIBER-7 переключаются без перезапуска и сохраняются в config.json."
+      "text": "QUBIT-11, LUMA-1, VECTRA-9 и KIBER-7 переключаются без перезапуска и сохраняются в ui-kit.json."
     },
     {
       "title": "Русский, English, 中文",
@@ -93,7 +93,11 @@
     },
     {
       "title": "Локальные настройки",
-      "text": "Тема, шрифт, масштаб и поведение окна хранятся в config.json и ui.json рядом с программой."
+      "text": "Тема, язык, шрифт, масштаб и поведение окна хранятся в ui-kit.json; config.json отвечает за рабочие порты студии."
+    },
+    {
+      "title": "Оболочка SiaGlobe.UI.Kit и установщик",
+      "text": "Кнопка обновления в шапке открывает SiaSetup-SiaPLC.exe из родительской папки комплекта. Если установщик отсутствует или не открылся, главное окно показывает локализованное сообщение в строке состояния."
     }
   ],
   "themes": [
@@ -138,5 +142,7 @@
       "file": "autoclave-purge.png",
       "title": "Автоклав · продувка: живые показания"
     }
-  ]
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-AiStudio",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-AiStudio/releases"
 }

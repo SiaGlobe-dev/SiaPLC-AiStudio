@@ -15,9 +15,9 @@
     <Company>SiaGlobe</Company>
     <Description>SiaPLC-AiStudio — ИИ-помощник для сборки требований проекта: настройки, программы, пины, детали и желаемый интерфейс</Description>
     <FileDescription>SiaPLC-AiStudio — ИИ-помощник для сборки требований проекта</FileDescription>
-    <Version>0.1.448</Version>
-    <FileVersion>0.1.448</FileVersion>
-    <AssemblyVersion>0.1.448</AssemblyVersion>
+    <Version>0.1.452</Version>
+    <FileVersion>0.1.452</FileVersion>
+    <AssemblyVersion>0.1.452</AssemblyVersion>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -46,25 +46,26 @@
        Исходники эталона только читаются и компилируются в эту сборку; FBD не изменяется. -->
   <ItemGroup>
     <Compile Include="..\SiaPLC-FBD-Mini\Models\ThemeSpec.cs" Link="Linked\ThemeSpec.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Services\ThemeManager.cs" Link="Linked\ThemeManager.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\KitThemeAdapter.cs" Link="Linked\KitThemeAdapter.cs" />
+    <Compile Include="..\SiaPLC-FBD-Mini\Services\KitUiBridge.cs" Link="Linked\KitUiBridge.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Services\UiSettings.cs" Link="Linked\UiSettings.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Services\Localization.cs" Link="Linked\Localization.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Services\UiLocalizer.cs" Link="Linked\UiLocalizer.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Controls\ChromeOptions.cs" Link="Linked\ChromeOptions.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Controls\ChromeWindow.cs" Link="Linked\ChromeWindow.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Controls\IChromeInteractive.cs" Link="Linked\IChromeInteractive.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Controls\ThemeCard.cs" Link="Linked\ThemeCard.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Controls\PanelSwitch.cs" Link="Linked\PanelSwitch.cs" />
-    <Compile Include="..\SiaPLC-FBD-Mini\Controls\WindowChrome.cs" Link="Linked\WindowChrome.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Витринный кадр самой Studio: клиентский контур, приватная закраска, PNG/WebP. -->
     <Compile Include="..\SiaPLC-FBD-Mini\Services\WindowShot.cs" Link="Linked\WindowShot.cs" />
     <Compile Include="..\SiaPLC-FBD-Mini\Services\ShowcaseExport.cs" Link="Linked\ShowcaseExport.cs" />
+    <ProjectReference Include="..\..\SiaKitsLab\Kits\SiaGlobe.UI.Kit\SiaGlobe.UI.Kit.csproj" />
     <PackageReference Include="Avalonia" Version="12.1.4" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.1.4" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
     <PackageReference Include="System.IO.Ports" Version="8.0.0" />
     <PackageReference Include="System.Management" Version="8.0.0" />
@@ -80,7 +81,8 @@
              Link="Standards\widgets\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />
     <None Update="config.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="SiaUpdater.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="ui.manifest.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="lang-kit\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 
     <Content Include="hmi-templates\panel.html"
              Link="hmi-templates\panel.html"
@@ -104,7 +106,7 @@
              Link="codegen-templates\%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />
     <!-- Темы и языковые пакеты читаются и native-оболочкой, и WebView2. -->
-    <None Include="web\themes\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="web\color-presets\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="web\lang\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="web\i18n.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="web\flags\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

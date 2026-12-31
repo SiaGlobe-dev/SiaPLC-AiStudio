@@ -26,8 +26,8 @@
       "text": "FBD schemes, code and firmware are handled by SiaPLC-FBD-Mini and SiaPLC-HMI-Mini. AiStudio is audit-only: SiaPLC-FBD-Mini creates and owns projects, and AiStudio reads a completed project folder."
     },
     {
-      "title": "Four themes and three languages",
-      "text": "Appearance comes from JSON themes in web/themes: engineering dark-blue QUBIT-11 (default), light LUMA-1, tactical dark VECTRA-9 and light learning KIBER-7. RU/EN/ZH changes the native window, settings and web UI."
+      "title": "SiaGlobe.UI.Kit shell: four themes and three languages",
+      "text": "The header, four themes, RU/EN/ZH language, font size, zoom, non-modal settings and footer come from SiaGlobe.UI.Kit. The active theme and language are stored in ui-kit.json; the web canvas gets the same colours from the web/color-presets files. The dark VECTRA-9 and QUBIT-11 and light LUMA-1 and KIBER-7 switch live."
     },
     {
       "title": "Example: Autoclave — a small project book",
@@ -35,7 +35,7 @@
     },
     {
       "title": "Where the project lives in FBD",
-      "text": "In SiaPLC-FBD-Mini → Projects → SiaPlc-ElenaMe → autoclave. On disk: C:\\SiaGlobe\\Arhive\\SiaSync\\Projects\\RELEASE\\SiaPLC-FBD-Mini\\Projects\\SiaPlc-ElenaMe\\autoclave. The project is a plain folder with a GitHub-ready README.md. AiStudio is audit-only: it reads this folder and does not create its own projects."
+      "text": "In SiaPLC-FBD-Mini → Projects → SiaPlc-ElenaMe → autoclave. The project is a plain folder with a GitHub-ready README.md. AiStudio is audit-only: it reads this folder and does not create its own projects."
     },
     {
       "title": "The order of work",
@@ -85,7 +85,7 @@
     },
     {
       "title": "Four themes",
-      "text": "QUBIT-11, LUMA-1, VECTRA-9 and KIBER-7 switch live and persist in config.json."
+      "text": "QUBIT-11, LUMA-1, VECTRA-9 and KIBER-7 switch live and are saved in ui-kit.json."
     },
     {
       "title": "Русский, English, 中文",
@@ -93,7 +93,11 @@
     },
     {
       "title": "Local settings",
-      "text": "Theme, font, scale and window behaviour live in config.json and ui.json next to the program."
+      "text": "Theme, language, font, zoom and window behaviour live in ui-kit.json; config.json keeps the studio's runtime ports."
+    },
+    {
+      "title": "SiaGlobe.UI.Kit shell and installer",
+      "text": "The update button in the header opens SiaSetup-SiaPLC.exe from the parent bundle folder. If the installer is missing or cannot be opened, the main window shows a localized message in its status bar."
     }
   ],
   "themes": [
@@ -138,5 +142,7 @@
       "file": "autoclave-purge.png",
       "title": "Autoclave · purge cycle: live readings"
     }
-  ]
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-AiStudio",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-AiStudio/releases"
 }

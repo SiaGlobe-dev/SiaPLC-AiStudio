@@ -42,10 +42,10 @@ public sealed class WidgetBoxServer : IDisposable
         ["/flags/ru.png"] = "flags/ru.png",
         ["/flags/en.png"] = "flags/en.png",
         ["/flags/zh.png"] = "flags/zh.png",
-        ["/themes/qubit-11.json"] = "themes/qubit-11.json",
-        ["/themes/luma-1.json"] = "themes/luma-1.json",
-        ["/themes/vectra-9.json"] = "themes/vectra-9.json",
-        ["/themes/kiber-7.json"] = "themes/kiber-7.json",
+        ["/color-presets/qubit-11.json"] = "color-presets/qubit-11.json",
+        ["/color-presets/luma-1.json"] = "color-presets/luma-1.json",
+        ["/color-presets/vectra-9.json"] = "color-presets/vectra-9.json",
+        ["/color-presets/kiber-7.json"] = "color-presets/kiber-7.json",
     };
 
     private const string DefaultDemoJson = """

@@ -1,0 +1,103 @@
+{
+  "schema": "sia.ui.manifest/1",
+  "app": {
+    "id": "SiaPLC-AiStudio",
+    "titleKey": "app.name",
+    "subtitleKey": "app.subtitle",
+    "purposeKey": "settings.about_purpose"
+  },
+  "themes": {
+    "ordered": [
+      "luma-1",
+      "vectra-9",
+      "kiber-7",
+      "qubit-11"
+    ],
+    "initial": "qubit-11",
+    "presentation": "list"
+  },
+  "languages": {
+    "ordered": [
+      "ru",
+      "en",
+      "zh"
+    ],
+    "initial": "ru",
+    "presentation": "list"
+  },
+  "header": {
+    "actions": [
+      {
+        "id": "paths",
+        "icon": "ICON-014",
+        "tooltipKey": "action.paths",
+        "command": "ui.paths"
+      },
+      {
+        "id": "updates",
+        "icon": "ICON-001",
+        "tooltipKey": "header.update_tip",
+        "command": "updates.check"
+      },
+      {
+        "id": "settings",
+        "icon": "ICON-002",
+        "tooltipKey": "header.settings_tip",
+        "command": "settings.open"
+      }
+    ]
+  },
+  "settings": {
+    "blocks": [
+      "general",
+      "display",
+      "tray",
+      "about"
+    ],
+    "general": {
+      "items": [
+        {
+          "kind": "checkbox",
+          "id": "useLocalAtlas",
+          "labelKey": "settings.local_atlas",
+          "descriptionKey": "settings.local_atlas_hint",
+          "default": false,
+          "hidden": true
+        },
+        {
+          "kind": "number",
+          "id": "noticeSeconds",
+          "labelKey": "settings.notice_seconds",
+          "descriptionKey": "settings.notice_seconds_hint",
+          "default": 10.0,
+          "min": 1.0,
+          "max": 30.0,
+          "step": 1.0,
+          "hidden": true
+        },
+        {
+          "kind": "number",
+          "id": "fitExtraZoomPercent",
+          "labelKey": "settings.fit_extra_zoom",
+          "descriptionKey": "settings.fit_extra_zoom_hint",
+          "default": 0.0,
+          "min": 0.0,
+          "max": 10.0,
+          "step": 1.0,
+          "hidden": true
+        },
+        {
+          "kind": "number",
+          "id": "wireHitTolerance",
+          "labelKey": "settings.wire_hit_tolerance",
+          "descriptionKey": "settings.wire_hit_tolerance_hint",
+          "default": 5.0,
+          "min": 0.0,
+          "max": 10.0,
+          "step": 1.0,
+          "hidden": true
+        }
+      ]
+    }
+  }
+}

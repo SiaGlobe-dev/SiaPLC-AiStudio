@@ -2,62 +2,53 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Threading.Tasks;
 
 namespace SiaPLC.AiStudio;
 
-/// <summary>Проверка обновления через SiaUpdater.exe рядом с программой.</summary>
+internal enum UpdaterLaunchResult
+{
+    Started,
+    MissingInstaller,
+    Failed
+}
+
+/// <summary>Обновление через SiaSetup-SiaPLC.exe из родительской папки комплекта.</summary>
 internal static class Updater
 {
-    public static void CheckAtStartup()
-    {
-        _ = Task.Run(async () =>
-        {
-            await Task.Delay(TimeSpan.FromSeconds(6));
-            Start(silent: true);
-        });
-    }
+    /// <summary>Автозапуск убран: SiaSetup открывается только по кнопке человека.</summary>
+    public static void CheckAtStartup() { }
 
-    public static void Start(bool silent)
+    /// <summary>
+    /// Открыть именной установщик из родительской папки комплекта. Отсутствие exe и
+    /// ошибка запуска различаются, чтобы главное окно показало понятное сообщение.
+    /// </summary>
+    public static UpdaterLaunchResult Start(bool silent, out string? error)
     {
+        _ = silent;
+        error = null;
         try
         {
-            var dir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
-            var updater = Path.Combine(dir, "SiaUpdater.exe");
-            if (!File.Exists(updater))
+            var appDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            var installDir = Directory.GetParent(appDir)?.FullName ?? appDir;
+            var setup = Path.Combine(installDir, "SiaSetup-SiaPLC.exe");
+            if (!File.Exists(setup))
             {
-                Program.Log("обновление: рядом нет SiaUpdater.exe");
-                return;
+                Program.Log("обновление: в папке комплекта нет SiaSetup-SiaPLC.exe");
+                return UpdaterLaunchResult.MissingInstaller;
             }
-
-            var exe = Path.GetFileName(Environment.ProcessPath ?? "SiaPLC-AiStudio.exe");
-            var args = "--check --id " + AppInfo.Name +
-                       " --dir \"" + dir + "\"" +
-                       " --exe \"" + exe + "\"" +
-                       " --pid " + Environment.ProcessId +
-                       " --version " + AppInfo.Version +
-                       " --mode " + AppInfo.Build +
-                       " --name \"" + AppInfo.Name + "\"" +
-                       " --kill \"" + exe + "\" --log";
-
-            if (!string.IsNullOrWhiteSpace(AppInfo.Store))
+            Process.Start(new ProcessStartInfo(setup)
             {
-                args += " --store \"" + AppInfo.Store + "\"";
-            }
-
-            args += silent ? " --auto" : " --show";
-            Program.Log("обновление: SiaUpdater " + args);
-
-            Process.Start(new ProcessStartInfo(updater, args)
-            {
-                WorkingDirectory = dir,
-                UseShellExecute = false,
-                CreateNoWindow = true
+                WorkingDirectory = installDir,
+                UseShellExecute = true
             });
+            Program.Log("обновление: открыт SiaSetup из папки комплекта");
+            return UpdaterLaunchResult.Started;
         }
         catch (Exception ex)
         {
-            Program.Log("обновление: " + ex.Message);
+            error = ex.Message;
+            Program.Log("обновление: не удалось открыть SiaSetup: " + ex.Message);
+            return UpdaterLaunchResult.Failed;
         }
     }
 }

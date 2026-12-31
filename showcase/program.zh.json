@@ -26,8 +26,8 @@
       "text": "FBD 方案、代码和固件由 SiaPLC-FBD-Mini 与 SiaPLC-HMI-Mini 处理。AiStudio 仅做审计：项目由 SiaPLC-FBD-Mini 创建和保存，AiStudio 读取已完成的项目文件夹。"
     },
     {
-      "title": "四套主题与三种语言",
-      "text": "外观来自 web/themes 中的 JSON 主题：工程深蓝 QUBIT-11（默认）、浅色 LUMA-1、战术深色 VECTRA-9 和浅色学习 KIBER-7。RU/EN/ZH 可切换原生窗口、设置和 Web 界面。"
+      "title": "SiaGlobe.UI.Kit 外壳：四套主题与三种语言",
+      "text": "标题栏、四套主题、RU/EN/ZH 语言、字体大小、缩放、非模态设置和页脚均来自 SiaGlobe.UI.Kit。当前主题和语言保存在 ui-kit.json；Web 画布通过 web/color-presets 文件获得相同的颜色。深色 VECTRA-9、QUBIT-11 与浅色 LUMA-1、KIBER-7 可实时切换。"
     },
     {
       "title": "示例：Autoclave —— 一本迷你项目书",
@@ -35,7 +35,7 @@
     },
     {
       "title": "项目在 FBD 中的位置",
-      "text": "SiaPLC-FBD-Mini → 项目 → SiaPlc-ElenaMe → autoclave。磁盘路径：C:\\SiaGlobe\\Arhive\\SiaSync\\Projects\\RELEASE\\SiaPLC-FBD-Mini\\Projects\\SiaPlc-ElenaMe\\autoclave。项目就是一个带 GitHub 可用 README.md 的普通文件夹。AiStudio 仅做审计：它读取该文件夹，不创建自己的项目。"
+      "text": "SiaPLC-FBD-Mini → 项目 → SiaPlc-ElenaMe → autoclave。项目就是一个带 GitHub 可用 README.md 的普通文件夹。AiStudio 仅做审计：它读取该文件夹，不创建自己的项目。"
     },
     {
       "title": "工作顺序",
@@ -85,7 +85,7 @@
     },
     {
       "title": "四套主题",
-      "text": "QUBIT-11、LUMA-1、VECTRA-9、KIBER-7 可实时切换并保存到 config.json。"
+      "text": "QUBIT-11、LUMA-1、VECTRA-9、KIBER-7 可实时切换并保存到 ui-kit.json。"
     },
     {
       "title": "Русский, English, 中文",
@@ -93,7 +93,11 @@
     },
     {
       "title": "本地设置",
-      "text": "主题、字体、缩放和窗口行为保存在程序旁的 config.json 和 ui.json。"
+      "text": "主题、语言、字体、缩放和窗口行为保存在 ui-kit.json；config.json 保存工作室的工作端口。"
+    },
+    {
+      "title": "SiaGlobe.UI.Kit 外壳与安装程序",
+      "text": "标题栏中的更新按钮会打开安装包父目录中的 SiaSetup-SiaPLC.exe。如果安装程序缺失或无法打开，主窗口会在状态栏显示本地化消息。"
     }
   ],
   "themes": [
@@ -138,5 +142,7 @@
       "file": "autoclave-purge.png",
       "title": "Autoclave · 吹扫阶段：实时读数"
     }
-  ]
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaPLC-AiStudio",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaPLC-AiStudio/releases"
 }

@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -22,13 +23,28 @@ using SiaPLC.AiStudio.ViewModels;
 using SiaPLC.AiStudio.Widgets;
 using SiaPLC.FbdMini.Controls;
 using SiaPLC.FbdMini.Services;
-using SiaPLC.FbdMini.Views;
 using Avalonia.Styling;
 
 namespace SiaPLC.AiStudio.Views;
 
 public partial class MainWindow : ChromeWindow
 {
+    /// <summary>
+    /// Вкладки рабочего пространства служат только навигацией слева; их верхнюю
+    /// полосу в TabControl не показываем, как в прежней оболочке окна.
+    /// </summary>
+    private void HideLegacyTabStrip()
+    {
+        Tabs.ApplyTemplate();
+        var presenter = Tabs.GetTemplateDescendants()
+            .OfType<ItemsPresenter>()
+            .FirstOrDefault(item => item.Name == "PART_ItemsPresenter");
+        if (presenter is not null)
+        {
+            presenter.IsVisible = false;
+        }
+    }
+
     private const int PanelEditorTab = CaseWorkspaceViewModel.HmiTab;
 
     private const int DrawingTab = CaseWorkspaceViewModel.DrawingTab;
@@ -40,9 +56,6 @@ public partial class MainWindow : ChromeWindow
     private HardwareApiServer? _hardwareApi;
     private WidgetsViewModel? _widgets;
     private List<ProjectInfo> _projects = new();
-    private readonly Dictionary<string, Button> _languageButtons = new();
-    private readonly Dictionary<string, Button> _themeButtons = new();
-    private StackPanel? _headerSwitcher;
     private string _auditFolder = string.Empty;
     private ComboBox? _projectBoardCombo;
     private string _editorCase = string.Empty;
@@ -58,6 +71,8 @@ public partial class MainWindow : ChromeWindow
         // В штатном режиме это только Аудит: старые C#-вкладки не показываем и не
         // даём переключиться в пустые оболочки. Единственная страница сама открывает папку.
         Tabs.SelectedIndex = CaseWorkspaceViewModel.AuditTab;
+        HideLegacyTabStrip();
+        Tabs.Loaded += (_, _) => HideLegacyTabStrip();
         AuditFolderPage.FolderPicked += OpenAuditFolder;
         // directive_main_form_no_rounding: акцентная рамка и прямые внешние углы
         // главной формы; внутренние карточки сохраняют геометрию темы.
@@ -77,27 +92,21 @@ public partial class MainWindow : ChromeWindow
         HmiHost.JsError += (_, message) => OnWebJsError("HMI", message);
         UpdateWebJsBadge();
 
-        // Панель окна по стандарту основных программ: название слева, переключатели
-        // трёх языков и четырёх тем — справа. Размер шрифта и масштаб — только в Настройках.
-        ChromeOptions.Title = "SiaPLC-AiStudio";
-        ChromeOptions.Subtitle = Loc.T("ИИ-помощник для сборки требований проекта");
-        ChromeOptions.PanelHeight = 46;
-        // Имя уже стоит слева. Правая плашка кита — белая и не читается на LUMA-1/KIBER-7,
-        // к тому же дублирует название; у основной программы её не показываем.
-        ChromeOptions.BrandText = string.Empty;
+        // Шапка, языки, темы, настройки и подвал — из SiaGlobe.UI.Kit.
+        EnableKitShellHeader();
+        KitUi.CommandHandler = ExecuteKitCommand;
+        if (KitUi.Runtime is { } kitRuntime)
+        {
+            if (!string.Equals(Loc.Language, kitRuntime.State.Language, StringComparison.OrdinalIgnoreCase))
+            {
+                Loc.SetLanguage(AppContext.BaseDirectory, kitRuntime.State.Language);
+            }
+            kitRuntime.Changed += OnKitStateChanged;
+        }
 
-        ConfigureChromeButtons();
-        _headerSwitcher = BuildHeaderSwitcher();
-        ChromeOptions.PanelContent = _headerSwitcher;
-        ChromeOptions.PanelContentWidth = 536;
-        ChromeOptions.PanelContentLeftMargin = 18;
-
-        // Оформление и настройки: палитра web/themes/*.json, размеры — ui.json.
+        // Оформление и настройки: палитра web/color-presets/*.json, размеры — состояние Kit.
         var ui = UiSettingsStore.Current;
         ApplyKitLook(ui);
-        ChromeOptions.SetSpinners();
-        BuildChrome();
-        RefreshHeaderState();
         SettingsUpdated += () => Dispatcher.UIThread.Post(ApplyCurrentSettings, DispatcherPriority.ContextIdle);
         UiSettingsStore.Changed += OnSettingsChanged;
         Loc.Changed += OnLanguageChanged;
@@ -1003,110 +1012,67 @@ public partial class MainWindow : ChromeWindow
         }
     }
 
-    /// <summary>Кнопки шапки: подписи и подсказки из текущего языка (RU/EN/ZH).</summary>
-    private void ConfigureChromeButtons()
+    /// <summary>Прикладные действия шапки SiaGlobe.UI.Kit; settings.open ядро обрабатывает само.</summary>
+    private string? ExecuteKitCommand(string command)
     {
-        ChromeOptions.SetButtons(
-            new ChromeButton
+        switch (command)
+        {
+            case "ui.paths":
+                Dispatcher.UIThread.Post(() => OnPathsClick(this, new RoutedEventArgs()));
+                break;
+            case "updates.check":
             {
-                Text = Loc.T("Пути"),
-                Style = ChromeButtonStyle.Soft,
-                Tip = Loc.T("Пути стандартов: паспорта, виджеты, секреты"),
-                Click = () => OnPathsClick(this, new RoutedEventArgs())
-            },
-            new ChromeButton
-            {
-                Glyph = "\uE713",
-                Tip = Loc.T("Настройки"),
-                Click = () => OnSettingsClick(this, new RoutedEventArgs())
-            });
-    }
-
-    /// <summary>
-    /// Стандарт основной программы: три языка, затем четыре темы. Значения
-    /// «RU / EN / ZH» и коды тем — не переводятся: это имена вариантов.
-    /// </summary>
-    private StackPanel BuildHeaderSwitcher()
-    {
-        var switcher = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 4,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-
-        foreach (string code in Loc.Codes)
-        {
-            var language = code;
-            var button = CreateHeaderPill(language.ToUpperInvariant(), 42);
-            button.Click += (_, _) => ChangeLanguage(language);
-            _languageButtons[language] = button;
-            switcher.Children.Add(button);
-        }
-
-        switcher.Children.Add(new Border
-        {
-            Width = 1,
-            Height = 20,
-            Margin = new Thickness(8, 0),
-            Background = ThemeManager.Br("ThLineBrush"),
-            VerticalAlignment = VerticalAlignment.Center
-        });
-
-        foreach (string id in new[] { "qubit-11", "luma-1", "vectra-9", "kiber-7" })
-        {
-            var theme = ThemeManager.Themes.FirstOrDefault(t =>
-                t.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
-            if (theme is null) continue;
-
-            var themeId = theme.Id;
-            var button = CreateHeaderPill(theme.DisplayName, 0);
-            button.Click += (_, _) =>
-            {
-                if (!ThemeManager.Current.Id.Equals(themeId, StringComparison.OrdinalIgnoreCase))
+                UpdaterLaunchResult result = Updater.Start(false, out string? error);
+                if (result == UpdaterLaunchResult.Started)
                 {
-                    ThemeManager.Apply(themeId, persist: true);
+                    ShowUserNotice(KitText.Instance.Get("status.updater_started"));
                 }
-            };
-            _themeButtons[themeId] = button;
-            switcher.Children.Add(button);
+                else if (result == UpdaterLaunchResult.MissingInstaller)
+                {
+                    ShowUserNotice(KitText.Instance.Get("status.updater_missing"));
+                }
+                else
+                {
+                    string format = KitText.Instance.Get("status.updater_failed");
+                    ShowUserNotice(string.Format(
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        format,
+                        error ?? string.Empty));
+                }
+                break;
+            }
         }
-
-        return switcher;
+        return null;
     }
 
-    private static Button CreateHeaderPill(string caption, double fixedWidth)
+    /// <summary>Локализованный результат прикладного действия — видимая строка состояния окна.</summary>
+    private void ShowUserNotice(string message)
     {
-        var button = new Button
+        if (string.IsNullOrWhiteSpace(message))
         {
-            Content = caption,
-            VerticalAlignment = VerticalAlignment.Center,
-            HorizontalContentAlignment = HorizontalAlignment.Center,
-            VerticalContentAlignment = VerticalAlignment.Center,
-            Cursor = new Cursor(StandardCursorType.Hand)
-        };
-        button.Classes.Add("header-pill");
-        if (fixedWidth > 0) button.Width = fixedWidth;
-        return button;
+            return;
+        }
+        UserNoticeText.Text = message;
+        UserNoticeBar.IsVisible = true;
+        SetStatus(message);
     }
 
-    /// <summary>Подсветить текущий язык и тему после любого способа их смены.</summary>
-    private void RefreshHeaderState()
+    /// <summary>Язык приходит из общего состояния Kit.</summary>
+    private void OnKitStateChanged() => Dispatcher.UIThread.Post(() =>
     {
-        foreach (var pair in _languageButtons)
+        try
         {
-            pair.Value.Classes.Set("active", pair.Key == Loc.Language);
-            ToolTip.SetTip(pair.Value, Loc.T("Язык интерфейса") + ": " + pair.Key.ToUpperInvariant());
+            if (KitUi.Runtime is not { } runtime) return;
+            if (!string.Equals(Loc.Language, runtime.State.Language, StringComparison.OrdinalIgnoreCase))
+            {
+                ChangeLanguage(runtime.State.Language);
+            }
         }
-
-        foreach (var pair in _themeButtons)
+        catch (Exception ex)
         {
-            pair.Value.Classes.Set("active",
-                pair.Key.Equals(ThemeManager.Current.Id, StringComparison.OrdinalIgnoreCase));
-            ToolTip.SetTip(pair.Value, Loc.T("Тема оформления") + ": " + (pair.Value.Content as string ?? pair.Key));
+            Program.Log("Kit language: " + ex.Message);
         }
-    }
+    });
 
     private void RefreshWebViewHtml()
     {
@@ -1596,29 +1562,7 @@ private void OnWorkspacePropertyChanged(object? sender, PropertyChangedEventArgs
             Program.Log("открыть сайт: " + ex.Message);
         }
     }
-    private void OnSettingsClick(object? sender, RoutedEventArgs e)
-    {
-        var context = new SettingsContext
-        {
-            ProgramId = AppInfo.Name,
-            ProgramName = AppInfo.Name,
-            Version = AppInfo.Version,
-            Mode = AppInfo.Build,
-            ProgramDir = AppContext.BaseDirectory,
-            GeneralRows = new List<(string, string)>
-            {
-                ("Проект", _viewModel?.ProjectTitle ?? "—"),
-                ("Портов API", StudioApi.Port.ToString()),
-                ("Проектов", _projects.Count.ToString()),
-                ("Папка данных", AppPaths.LocalDataRoot())
-            },
-            CheckUpdates = () => Updater.Start(false)
-        };
-
-        SettingsWindow.ShowSettings(this, context, ChangeLanguage);
-    }
-
-    /// <summary>Язык сменили в новом немодальном окне настроек: config.json, native и web.</summary>
+    /// <summary>Язык сменили в штатном немодальном окне настроек Kit: native и web.</summary>
     private void ChangeLanguage(string code)
     {
         if (string.IsNullOrWhiteSpace(code) || code == Loc.Language) return;
@@ -1630,27 +1574,9 @@ private void OnWorkspacePropertyChanged(object? sender, PropertyChangedEventArgs
         Dispatcher.UIThread.Post(() =>
         {
             UiLocalizer.ReapplyAll();
-            ChromeOptions.Subtitle = Loc.T("ИИ-помощник для сборки требований проекта");
-            ConfigureChromeButtons();
-            // BuildChrome только добавляет новый слой: старую шапку владелец окна
-            // снимает сам при смене темы. На смене языка делаем то же до пересборки,
-            // иначе прежняя панель перекрывает новую и переключатели исчезают.
-            DetachChromePanel();
-            BuildChrome();
-            RefreshHeaderState();
             ApplyWebLanguage();
             RefreshWebViewHtml();
         });
-    }
-
-    private void DetachChromePanel()
-    {
-        if (_headerSwitcher?.Parent is Panel switcherHost
-            && switcherHost.Parent is Border panel
-            && panel.Parent is Panel root)
-        {
-            root.Children.Remove(panel);
-        }
     }
 
     private void OnSettingsChanged()
@@ -1667,13 +1593,12 @@ private void OnWorkspacePropertyChanged(object? sender, PropertyChangedEventArgs
         FontSize = _uiFontSize;
         ApplyFontScale();
         RefreshWebViewHtml();
-        RefreshHeaderState();
     }
 
     /// <summary>
     /// Активная тема FBD-Mini → ресурсы старой формы AiStudio. Имена AppBackground/
     /// TextPrimary/AccentBrush остались в разметке, но значения теперь только из
-    /// ThemeManager (web/themes/*.json), без собственной палитры окна.
+    /// ThemeManager (web/color-presets/*.json), без собственной палитры окна.
     /// </summary>
     private void ApplyKitLook(UiSettings ui)
     {
