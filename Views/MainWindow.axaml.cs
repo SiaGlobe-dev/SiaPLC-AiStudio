@@ -23,6 +23,8 @@ using SiaPLC.AiStudio.ViewModels;
 using SiaPLC.AiStudio.Widgets;
 using SiaPLC.FbdMini.Controls;
 using SiaPLC.FbdMini.Services;
+using SiaGlobe.UI.Kit.Updates;
+using SiaGlobe.UI.Kit.Windows;
 using Avalonia.Styling;
 
 namespace SiaPLC.AiStudio.Views;
@@ -1022,22 +1024,16 @@ public partial class MainWindow : ChromeWindow
                 break;
             case "updates.check":
             {
-                UpdaterLaunchResult result = Updater.Start(false, out string? error);
-                if (result == UpdaterLaunchResult.Started)
+                SiaSetupLaunchResult launch = Updater.Start(false);
+                if (launch.Started)
                 {
                     ShowUserNotice(KitText.Instance.Get("status.updater_started"));
                 }
-                else if (result == UpdaterLaunchResult.MissingInstaller)
-                {
-                    ShowUserNotice(KitText.Instance.Get("status.updater_missing"));
-                }
                 else
                 {
-                    string format = KitText.Instance.Get("status.updater_failed");
-                    ShowUserNotice(string.Format(
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        format,
-                        error ?? string.Empty));
+                    string message = SiaUpdateNoticeWindow.Message(Runtime, launch);
+                    ShowUserNotice(message);
+                    _ = SiaUpdateNoticeWindow.ShowAsync(this, Runtime, launch);
                 }
                 break;
             }
