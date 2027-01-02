@@ -97,7 +97,7 @@
     },
     {
       "title": "SiaGlobe.UI.Kit shell and installer",
-      "text": "The update button in the header opens SiaSetup-SiaPLC.exe from the parent bundle folder. If the installer is missing or cannot be opened, the main window shows a localized message in its status bar."
+      "text": "The update button in the header opens SiaSetup.exe from the parent bundle folder. If the installer is missing or cannot be opened, the main window shows a localized message in its status bar."
     }
   ],
   "themes": [

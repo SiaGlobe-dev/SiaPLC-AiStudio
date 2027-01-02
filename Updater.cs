@@ -5,17 +5,17 @@ using SiaGlobe.UI.Kit.Updates;
 
 namespace SiaPLC.AiStudio;
 
-/// <summary>Обновление через именной SiaSetup-Core-SiaPLC-Applications.exe из родительской папки комплекта.</summary>
+/// <summary>Обновление через универсальный SiaSetup.exe из родительской папки комплекта.</summary>
 internal static class Updater
 {
     /// <summary>Автозапуск убран: SiaSetup открывается только по кнопке человека.</summary>
     public static void CheckAtStartup() { }
 
-    /// <summary>Открыть именной установщик; результат хранит ожидаемый путь и причину отказа.</summary>
+    /// <summary>Открыть универсальный установщик; результат хранит ожидаемый путь и причину отказа.</summary>
     public static SiaSetupLaunchResult Start(bool silent)
     {
         _ = silent;
-        return SiaSetupLauncher.TryLaunch(AppContext.BaseDirectory, "SiaSetup-Core-SiaPLC-Applications.exe",
+        return SiaSetupLauncher.TryLaunch(AppContext.BaseDirectory, "SiaSetup.exe",
             message => Program.Log("обновление: " + message));
     }
 }
